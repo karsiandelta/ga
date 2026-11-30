@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+def buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
+
+android {
+    namespace 'com.karsiandelta.adviento.nieve'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.karsiandelta.adviento.nieve'
+        minSdk 23
+        targetSdk 36
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+    }
+    signingConfigs {
+        // Clave propia solo para instalar a mano (no es para Google Play). Así las actualizaciones se instalan encima.
+        sideload {
+            storeFile rootProject.file("nieve.keystore")
+            storePassword "adviento"
+            keyAlias "nieve"
+            keyPassword "adviento"
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.sideload
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.15.0'
+}
