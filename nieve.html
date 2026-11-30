@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Nieve">
+<meta name="theme-color" content="#eaf0f5">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACtklEQVR4nO3dMW4UQRBAUYyISIi4CtyFA3IXOIpJTGBiUiT4q96Z3mbUei9GW6XWl80mrqfnl9c38C9v//cCXJc4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgvXvEh3788P4RH/unHz9/2eTYJuPm/+RY8AqDU2xy0uQ41rzCyCybnDczjpWvcHuiTaaYFsf6V6i5Npk117cVkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgzQtjul/rezwXJvMmjvzJ8f6t6iJNpli8q+VlW9xe5ZNzpv/f441bzEyxSYnPT2/vM79RLbh2wpJHCRxkMRB2vxqwrdPXx69yefvX0f+2XXeZNzOVxMWlDE45TpvcpdtryasKWNk1nXe5F57Xk1YWcbtidd5kwM2vJqwvoyae503Oca3FZI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYMkDpI4SOIgiYO04dWEwb/gNt3fc6/zJsfseTVhfR818TpvcsC2VxNW9nF71nXe5F47X01Y08fIlOu8yV1cTSD5tkISB0kcJHGQNr+aYJMzdr6aYJOTtr2aYJPz9ryaYJMpNryaYBNXE3g4cZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHSRwkcZDEQRIHacOrCTZxNeHWRJtMse3VBJuct/PVBJuc5GoCybcVkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhI4iCJgyQOkjhIvwH9uP+nYQsVWgAAAABJRU5ErkJggg==">
+<title>Adviento Nieve</title>
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html, body { margin: 0; -webkit-text-size-adjust: 100%; }
+button, textarea { -webkit-tap-highlight-color: transparent; }
+textarea { font-size: 16px !important; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;600;700&display=swap">
+<style>
+/* Nieve: escarcha clara y frutos rojos. Puertas en arco como ventanas heladas, una sola mirada luminosa. */
+:root {
+  --bg: #eaf0f5; --fg: #1c2840; --title: #142036; --soft: #3f4c66; --muted: #6b7890;
+  --accent: #b3264f; --on-accent: #ffffff; --line: #c9d4e0; --chip: #dde6ef;
+  --door: #ffffff; --door-fg: #1c2840; --door-locked: #d3dde8; --locked-fg: #8d9ab0;
+  --door-ready: #b3264f; --ready-fg: #ffffff; --ready-dot: #ffd5e0;
+  --door-done: #2f4e73; --done-fg: #eaf0f5; --sheet: #f7fafc; --scrim: rgba(20,32,54,.45);
+  --display: "Instrument Serif", Georgia, "Times New Roman", serif; --body: "Manrope", system-ui, -apple-system, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--fg); }
+body { font-family: var(--body); font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+
+header { display: grid; gap: 10px; }
+.eyebrow { font-family: var(--body); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-family: var(--display); font-weight: 400; font-size: clamp(44px, 10vw, 92px); line-height: .95; margin: 0; text-wrap: balance; color: var(--title); }
+h1 em { font-style: italic; color: var(--accent); }
+.lead { margin: 0; max-width: 58ch; color: var(--soft); }
+.status { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+.pill { font-size: 13px; padding: 6px 12px; border-radius: 999px; background: var(--chip); color: var(--fg); font-variant-numeric: tabular-nums; }
+.pill b { color: var(--accent); font-weight: 700; }
+.toggle { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--soft); cursor: pointer; }
+.toggle[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.toggle:focus-visible, .door:focus-visible, .btn:focus-visible, .close:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.warn { font-size: 13px; color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; grid-auto-flow: dense; }
+.door { position: relative; border: 0; cursor: pointer; font: inherit; color: var(--door-fg); background: var(--door); padding: 0; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; padding: 12px; overflow: hidden; transition: transform .18s ease, background .18s ease; }
+.door .n { font-family: var(--display); font-size: 40px; line-height: 1; }
+.door .tag { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.door.wide { grid-column: span 2; }
+.door.tall { grid-row: span 2; }
+.door.big .n { font-size: 64px; }
+.door.locked { cursor: not-allowed; background: var(--door-locked); color: var(--locked-fg); }
+.door.locked .tag::after { content: " · cerrada"; }
+.door.ready { background: var(--door-ready); color: var(--ready-fg); }
+.door.ready::after { content: ""; position: absolute; top: 12px; right: 12px; width: 9px; height: 9px; border-radius: 50%; background: var(--ready-dot); box-shadow: 0 0 0 4px rgba(255,255,255,.28); }
+.door.done { background: var(--door-done); color: var(--done-fg); }
+.door.done::after { content: "✓"; position: absolute; top: 8px; right: 12px; font-size: 16px; }
+.door:not(.locked):hover { transform: translateY(-3px); }
+.door { border-radius: 999px 999px 10px 10px; padding-top: 22px; box-shadow: 0 1px 0 #c9d4e0, 0 6px 16px -10px rgba(28,40,64,.4); } .door.wide { border-radius: 60px 60px 10px 10px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 12px; height: 12px; display: inline-block; border-radius: 3px; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+.pair h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0 0 6px; color: var(--title); }
+.pair p { margin: 0; }
+
+/* Hoja del día */
+.scrim { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center; z-index: 20; padding-top: env(safe-area-inset-top, 0px); }
+.sheet { width: min(640px, 100%); max-height: 92vh; max-height: 92dvh; -webkit-overflow-scrolling: touch; overflow-y: auto; background: var(--sheet); color: var(--fg); border-radius: 22px 22px 0 0; padding-block: 22px calc(28px + env(safe-area-inset-bottom, 0px)); padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 18px; animation: up .28s ease; }
+@media (min-width: 720px) { .scrim { align-items: center; } .sheet { border-radius: 22px; } }
+@keyframes up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+.sheet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sheet-day { font-family: var(--display); font-size: 64px; line-height: .9; color: var(--accent); }
+.sheet h3 { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.05; margin: 4px 0 0; text-wrap: balance; color: var(--title); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--chip); letter-spacing: .04em; }
+.chip.t { background: var(--accent); color: var(--on-accent); }
+.close { font: inherit; font-size: 22px; line-height: 1; border: 0; background: var(--chip); color: var(--fg); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; flex: none; }
+.block { display: grid; gap: 6px; }
+.block .lab { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.mission { font-size: 19px; line-height: 1.5; margin: 0; }
+.aside { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--chip); font-size: 15px; }
+.partner { margin: 0; font-size: 15px; color: var(--soft); font-style: italic; }
+.secret { font-family: var(--display); font-size: 30px; line-height: 1.15; color: var(--accent); margin: 0; }
+textarea { width: 100%; min-height: 84px; font: inherit; font-size: 15px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); resize: vertical; }
+.btn { font: inherit; font-weight: 600; font-size: 15px; padding: 12px 18px; border-radius: 12px; border: 0; cursor: pointer; background: var(--accent); color: var(--on-accent); }
+.btn.ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .door { min-height: 88px; padding: 10px; }
+  .door .n { font-size: 30px; }
+  .door.big .n { font-size: 46px; }
+  .door .tag { font-size: 9px; letter-spacing: .08em; }
+  .pair { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Calendario de Adviento para dos · Nieve</div>
+    <h1>Veinticuatro <em>ventanas</em></h1>
+    <p class="lead">Este es tu calendario. Tu pareja tiene el suyo, Lumbre, con la otra mitad de cada día. Retos, citas, preguntas y noches para conoceros mejor, sin gastar casi nada.</p>
+    <div class="status">
+      <span class="pill" id="state"></span>
+      <span class="pill" id="count"></span>
+    </div>
+  </header>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="legend">
+    <span><i style="background:var(--door-locked)"></i>Aún no toca</span>
+    <span><i style="background:var(--door-ready)"></i>Lista para abrir</span>
+    <span><i style="background:var(--door)"></i>Abierta</span>
+    <span><i style="background:var(--door-done)"></i>Cumplida</span>
+  </div>
+
+  <section class="pair">
+    <div>
+      <h2>Cómo funciona</h2>
+      <p>Cada día del 1 al 24 de diciembre se abre una casilla. Tu pareja tiene otro calendario con la otra mitad de cada misión: lo que tú preparas, ella o él lo recibe, y al revés. No os enseñéis las casillas antes de tiempo.</p>
+    </div>
+    <div>
+      <h2>Si ese día no os veis</h2>
+      <p>Todas las casillas traen una versión a distancia. Los días picantes son siempre una invitación: cualquiera de los dos puede decir «hoy no» y se cambia por un abrazo largo, sin explicaciones.</p>
+    </div>
+  </section>
+</div>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-day" id="sh-day"></div>
+        <h3 id="sh-title"></h3>
+      </div>
+      <button class="close" id="sh-close" aria-label="Cerrar">×</button>
+    </div>
+    <div class="meta" id="sh-meta"></div>
+    <div class="block"><span class="lab">Tu misión</span><p class="mission" id="sh-me"></p></div>
+    <div class="block"><span class="lab">Si hoy estáis lejos</span><p class="aside" id="sh-dist"></p></div>
+    <div class="block"><span class="lab">Mientras tanto, tu pareja…</span><p class="partner" id="sh-hint"></p></div>
+    <div class="block" id="sh-secret-wrap" hidden><span class="lab">Tu mitad de la frase secreta</span><p class="secret" id="sh-secret"></p></div>
+    <div class="block"><label class="lab" for="sh-note">Para recordar este día</label><textarea id="sh-note" placeholder="Qué pasó, qué dijo, qué no quieres olvidar…"></textarea></div>
+    <div class="actions">
+      <button class="btn" id="sh-done">Marcar como cumplida</button>
+      <button class="btn ghost" id="sh-back">Volver al calendario</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS = [{"t": "Reto", "title": "La carta de salida", "p": "0 €", "me": "Hoy recibirás un sobre. Antes de abrirlo, elige la canción que será vuestra durante estos 24 días y ponla mientras lo lees. Después, responde en voz alta con un deseo tuyo.", "dist": "Mándale la canción en el momento en que leas la foto de la carta.", "hint": "Tu pareja tiene un sobre preparado para ti."}, {"t": "Pregunta", "title": "El primer «esto va en serio»", "p": "0 €", "me": "Pregunta: «¿Cuándo pensaste por primera vez que lo nuestro iba en serio?». Escucha sin interrumpir. Luego responde tú a la pregunta que te harán.", "dist": "Respuestas en notas de voz, nunca por escrito.", "hint": "Tu pareja también trae una pregunta para ti."}, {"t": "Sorpresa", "title": "Nota escondida", "p": "0 €", "me": "Hoy hay algo escondido para ti en un sitio cotidiano. Cuando lo encuentres, mándale una foto de tu cara en ese momento. Mañana te tocará devolverla.", "dist": "Responde con un selfie en cuanto lo veas, estés donde estés.", "hint": "Tu pareja ha estado escondiendo cosas. Atenta/o."}, {"t": "Digital", "title": "La playlist de la historia", "p": "0 €", "me": "Crea una playlist de 8 canciones llamada «Lo que siento ahora». Sin explicar ninguna. Compártela esta noche y adivinad el porqué de las del otro.", "dist": "Escuchadlas a la vez, cada uno desde su casa, en llamada.", "hint": "Tu pareja hace una playlist sobre vuestro pasado. La tuya va del presente."}, {"t": "Cita", "title": "Chocolate y peli de manta", "p": "Menos de 5 €", "me": "Tú pones el chocolate caliente (o lo que más os guste) y un snack sorpresa. No preguntes qué película es.", "dist": "Prepara tu taza y enséñasela antes de empezar.", "hint": "Tu pareja ha elegido la película. Tú no lo sabes."}, {"t": "Juego", "title": "Devolver la nota", "p": "0 €", "me": "Devuelve la nota del día 3: esconde una respuesta que empiece por «Y a mí me encanta que…». Más difícil de encontrar que la tuya.", "dist": "Avísale solo con una pista de tres palabras.", "hint": "Tu pareja va a buscar algo tuyo."}, {"t": "Picante", "title": "Besos con mapa", "p": "0 €", "me": "Esta noche solo puedes responder «sí», «más» o «aún no». No puedes moverte hasta que tu pareja termine su recorrido.", "dist": "Contesta solo con «sí», «más» o «aún no». Nada más.", "hint": "Tu pareja ha preparado un recorrido. Tú solo escuchas."}, {"t": "Aventura", "title": "Ruta de luces", "p": "0–5 €", "me": "Lleva un termo con algo caliente y elige una pregunta para hacer en el punto final de la ruta.", "dist": "Hazle una foto a la luz más fea que veas. La gana quien la encuentre peor.", "hint": "Tu pareja ha trazado la ruta. Solo tienes que seguir."}, {"t": "Pregunta", "title": "Dentro de cinco años", "p": "0 €", "me": "Escribe en un papel un viaje que queréis hacer en los próximos 5 años y lo que haréis el primer día. Leed los dos papeles a la vez.", "dist": "Leedlos en videollamada y guardad captura de las caras.", "hint": "Tu pareja imagina un domingo cualquiera. Tú imaginas un viaje."}, {"t": "Reto", "title": "Dos horas sin pantallas", "p": "0 €", "me": "Propón qué hacéis esas dos horas: cocinar, un juego de mesa, ordenar fotos en papel, salir a andar. Tú mandas.", "dist": "Tú eliges de qué se habla en la primera media hora.", "hint": "Tu pareja custodia los móviles. No negocies."}, {"t": "Sorpresa", "title": "El plato de su infancia", "p": "Menos de 10 €", "me": "Prepara el postre y una anécdota de tu infancia que tu pareja no conozca. Cuéntala en la sobremesa.", "dist": "Cuenta la anécdota con una foto de esa época.", "hint": "Tu pareja ha estado investigando sobre ti. Llega con hambre."}, {"t": "Juego", "title": "¿Cuánto me conoces?", "p": "0 €", "me": "Escribe 10 preguntas sobre ti. Incluye una trampa que solo sabría alguien que te escucha de verdad.", "dist": "Hacedlo en un formulario o en un chat, con cronómetro de 30 segundos por pregunta.", "hint": "Tu pareja también trae 10 preguntas. Y hay castigo."}, {"t": "Picante", "title": "Masaje guiado", "p": "0–5 €", "me": "Esta noche recibes, y mandas. Guía cada movimiento: «más lento», «ahí», «más abajo». Si no lo pides, no pasa.", "dist": "Dicta tú con la voz más baja que tengas.", "hint": "Tu pareja tiene las manos. Tú tienes la voz."}, {"t": "Cita", "title": "Cena de gala en casa", "p": "Menos de 15 €", "me": "Tú decides el código de vestimenta y lo anuncias a mediodía. Llega a la mesa como si fuera una primera cita.", "dist": "Manda el código de vestimenta por la mañana.", "hint": "Tu pareja monta el restaurante."}, {"t": "Pregunta", "title": "Lo que no he dicho", "p": "0 €", "me": "Pregunta: «¿Qué gesto pequeño mío te pasa desapercibido pero te importa?». Después di algo que necesitas y aún no has dicho.", "dist": "Hablad con la cámara apagada si os resulta más fácil.", "hint": "Tu pareja te preguntará cuándo te sentiste querido/a."}, {"t": "Digital", "title": "Un año en 12 fotos", "p": "0 €", "me": "Recibirás 12 fotos. Escribe un pie para cada una: qué pasó, qué sentías, qué no se ve.", "dist": "Lee los pies en voz alta en llamada.", "hint": "Tu pareja elige las fotos. Tú las cuentas."}, {"t": "Aventura", "title": "Algo nuevo", "p": "0–15 €", "me": "Vístete cómodo/a, ten la tarde libre y confía. Lleva algo para recordar el día: una cámara, un cuaderno.", "dist": "Tú eliges el tutorial; tu pareja elige a qué hora.", "hint": "Tu pareja te lleva a algún sitio. Ni idea de dónde."}, {"t": "Reto", "title": "Carta al futuro", "p": "0 €", "me": "Escribe tu carta para el año que viene. Guardad las dos en el mismo sobre y elegid juntos dónde esconderlo.", "dist": "Mandadla por email programado a un año vista.", "hint": "Tu pareja también escribe. El sobre es compartido."}, {"t": "Picante", "title": "La cajita de deseos", "p": "0 €", "me": "Escribe tres deseos íntimos en papelitos. Uno puede ser una fantasía solo para hablarla, sin hacerla. Decidid juntos qué sale de la caja.", "dist": "Contad el deseo que os toque por mensaje y dejad los demás para cuando os veáis.", "hint": "Tu pareja también llena la caja. Cualquier «no» se respeta sin explicar."}, {"t": "Sorpresa", "title": "Vales canjeables", "p": "0 €", "me": "Crea 5 vales para tu pareja. Uno tiene que ser algo que normalmente te cuesta hacer.", "dist": "Hacedlos en una imagen y mandadlos. Se canjean con captura.", "hint": "Tu pareja también te prepara vales."}, {"t": "Cita", "title": "Mañana lenta", "p": "Menos de 10 €", "me": "Tú decides el plan del resto de la mañana. Sin prisas, sin recados, sin reloj.", "dist": "Proponle un paseo a la vez, cada uno en su ciudad.", "hint": "No te levantes muy pronto."}, {"t": "Pregunta", "title": "Cuando discutimos", "p": "0 €", "me": "Pregunta lo mismo. Luego acordad juntos una señal o palabra para pedir una pausa en las discusiones.", "dist": "Hacedlo por llamada, nunca por chat.", "hint": "Hoy toca escuchar sin responder. Los dos."}, {"t": "Juego", "title": "Búsqueda del tesoro", "p": "Menos de 10 €", "me": "Resuelve las pistas. Cuando llegues al tesoro, haz un brindis con tres razones por las que repetirías este año.", "dist": "El brindis va en vídeo.", "hint": "Tu pareja ha sembrado pistas. Empieza a pensar en recuerdos."}, {"t": "Picante", "title": "Baile lento", "p": "0 €", "me": "Baja las luces y ponte algo que sepas que le gusta. Durante el baile, tú decides cuándo se acaba la música.", "dist": "Elige tú la última canción.", "hint": "Tu pareja pone la música y los susurros."}, {"t": "Encuentro", "title": "Nochebuena", "p": "0 €", "me": "Antes de cenar, lee los deseos del día 1 con tu pareja. Después lee tu mitad de la frase secreta. Juntas forman una sola.", "dist": "Leed la frase secreta a la vez en videollamada, a medianoche.", "hint": "Tu pareja tiene la otra mitad."}];
+const SECRET = "quiero empezarlo contigo.";
+const KEY = "adviento-nieve-v1";
+const SHAPES = { 1:"wide", 5:"tall", 7:"wide", 12:"wide big", 13:"tall", 18:"wide", 21:"tall", 24:"wide big" };
+
+const store = (() => {
+  let s = { opened: {}, done: {}, notes: {} };
+  try { const r = localStorage.getItem(KEY); if (r) s = Object.assign(s, JSON.parse(r)); } catch (e) {}
+  return { s, save() { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} } };
+})();
+const S = store.s;
+
+const now = new Date();
+const year = now.getMonth() < 6 ? now.getFullYear() - 1 : now.getFullYear();
+const isOpenDate = d => now >= new Date(year, 11, d);
+const unlocked = d => isOpenDate(d);
+
+function header() {
+  const start = new Date(year, 11, 1);
+  const st = document.getElementById("state");
+  if (now < start) {
+    const days = Math.ceil((start - now) / 86400000);
+    st.innerHTML = `Empieza en <b>${days}</b> ${days === 1 ? "día" : "días"}`;
+  } else if (now < new Date(year, 11, 25)) {
+    st.innerHTML = `Hoy toca la casilla <b>${now.getDate()}</b>`;
+  } else {
+    st.innerHTML = `Adviento <b>completado</b>`;
+  }
+  const n = Object.keys(S.done).length;
+  document.getElementById("count").innerHTML = `<b>${n}</b> de 24 cumplidas`;
+}
+
+function render() {
+  const g = document.getElementById("grid");
+  g.innerHTML = "";
+  DAYS.forEach((d, i) => {
+    const n = i + 1;
+    const b = document.createElement("button");
+    b.className = "door " + (SHAPES[n] || "");
+    const st = S.done[n] ? "done" : !unlocked(n) ? "locked" : S.opened[n] ? "open" : "ready";
+    if (st !== "open") b.classList.add(st);
+    b.innerHTML = `<span class="tag">${unlocked(n) && S.opened[n] ? d.t : "Diciembre"}</span><span class="n">${n}</span>`;
+    b.setAttribute("aria-label", `Día ${n}` + (st === "locked" ? ", aún cerrada" : ""));
+    b.addEventListener("click", () => { if (unlocked(n)) openDay(n); else nudge(b); });
+    g.appendChild(b);
+  });
+  header();
+}
+
+function nudge(el) {
+  el.animate?.([{ transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" }], { duration: 260 });
+}
+
+let current = 0;
+function openDay(n) {
+  current = n;
+  const d = DAYS[n - 1];
+  S.opened[n] = true; store.save();
+  document.getElementById("sh-day").textContent = n;
+  document.getElementById("sh-title").textContent = d.title;
+  document.getElementById("sh-meta").innerHTML = `<span class="chip t">${d.t}</span><span class="chip">${d.p}</span><span class="chip">${n} de diciembre</span>`;
+  document.getElementById("sh-me").textContent = d.me;
+  document.getElementById("sh-dist").textContent = d.dist;
+  document.getElementById("sh-hint").textContent = d.hint;
+  const sw = document.getElementById("sh-secret-wrap");
+  sw.hidden = n !== 24;
+  document.getElementById("sh-secret").textContent = "«" + SECRET + "»";
+  const note = document.getElementById("sh-note");
+  note.value = S.notes[n] || "";
+  updateDoneBtn();
+  document.getElementById("scrim").hidden = false;
+  document.getElementById("sh-close").focus();
+  render();
+}
+function updateDoneBtn() {
+  document.getElementById("sh-done").textContent = S.done[current] ? "Cumplida ✓ (desmarcar)" : "Marcar como cumplida";
+}
+function closeDay() { document.getElementById("scrim").hidden = true; render(); }
+
+document.getElementById("sh-note").addEventListener("input", e => { S.notes[current] = e.target.value; store.save(); });
+document.getElementById("sh-done").addEventListener("click", () => {
+  if (S.done[current]) delete S.done[current]; else S.done[current] = true;
+  store.save(); updateDoneBtn(); header();
+});
+document.getElementById("sh-close").addEventListener("click", closeDay);
+document.getElementById("sh-back").addEventListener("click", closeDay);
+document.getElementById("scrim").addEventListener("click", e => { if (e.target.id === "scrim") closeDay(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("scrim").hidden) closeDay(); });
+
+render();
+</script>
+
+</body>
+</html>
