@@ -5,12 +5,18 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.ViewGroup;
+import android.provider.MediaStore;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import java.io.File;
+
+import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -20,7 +26,10 @@ import androidx.core.view.WindowInsetsControllerCompat;
 /** Calendario de Adviento "Nieve": la página va dentro de la app y guarda el progreso en el propio móvil. */
 public class MainActivity extends Activity {
     private static final int BG = 0xffeaf0f5;
+    private static final int PICK_PHOTO = 7;
     private WebView web;
+    private ValueCallback<Uri[]> pending;
+    private Uri cameraUri;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +54,15 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (pending != null) pending.onReceiveValue(null);
+                pending = callback;
+                openPicker();
+                return true;
+            }
+        });
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
 
@@ -61,6 +79,54 @@ public class MainActivity extends Activity {
         });
 
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** Galería o cámara para la foto del día. */
+    private void openPicker() {
+        Intent gallery = new Intent(Intent.ACTION_GET_CONTENT);
+        gallery.addCategory(Intent.CATEGORY_OPENABLE);
+        gallery.setType("image/*");
+
+        Intent chooser = Intent.createChooser(gallery, "Foto del día");
+        cameraUri = null;
+        try {
+            File dir = new File(getCacheDir(), "fotos");
+            dir.mkdirs();
+            File f = new File(dir, "foto-" + System.currentTimeMillis() + ".jpg");
+            cameraUri = FileProvider.getUriForFile(this, getPackageName() + ".fotos", f);
+            Intent camera = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            camera.putExtra(MediaStore.EXTRA_OUTPUT, cameraUri);
+            camera.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if (camera.resolveActivity(getPackageManager()) != null) {
+                chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{camera});
+            } else {
+                cameraUri = null;
+            }
+        } catch (Exception e) {
+            cameraUri = null;
+        }
+        try {
+            startActivityForResult(chooser, PICK_PHOTO);
+        } catch (Exception e) {
+            if (pending != null) { pending.onReceiveValue(null); pending = null; }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != PICK_PHOTO || pending == null) return;
+        Uri[] result = null;
+        if (resultCode == RESULT_OK) {
+            if (data != null && data.getData() != null) {
+                result = new Uri[]{data.getData()};
+            } else if (cameraUri != null) {
+                File f = new File(new File(getCacheDir(), "fotos"), cameraUri.getLastPathSegment());
+                if (f.length() > 0) result = new Uri[]{cameraUri};
+            }
+        }
+        pending.onReceiveValue(result);
+        pending = null;
     }
 
     /** Atrás: si hay un día abierto, lo cierra; si no, sale de la app. */
