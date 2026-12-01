@@ -179,8 +179,26 @@ img.ico{object-fit:cover;border-radius:8px;background:var(--chip)}
 .maq span{min-width:0}
 .maq b{display:block;font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .maq small{color:var(--muted);font-size:12px}
+.puerta{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;display:flex;justify-content:center}
+.pcaja{width:100%;max-width:420px;display:flex;flex-direction:column;gap:22px;padding-block:max(36px,env(safe-area-inset-top,0px)) 32px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.pcaja section{display:flex;flex-direction:column;gap:14px}
+.pcaja h2{font-family:var(--display);font-weight:700;font-size:28px;margin:0;text-transform:uppercase;line-height:1.05;text-wrap:balance}
+.pcaja .sub{font-size:15px;color:var(--muted)}
+.pq{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pq button{padding:26px 8px;border-radius:14px;border:2px solid var(--line);background:var(--surface);font-family:var(--display);font-weight:700;font-size:28px;text-transform:uppercase}
+.pq [data-yo="a"]{color:var(--accent-a)}
+.pq [data-yo="b"]{color:var(--accent-b)}
+.puntos{display:flex;gap:18px;justify-content:center;padding-block:6px}
+.puntos i{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink)}
+.puntos i.on{background:var(--accent);border-color:var(--accent)}
+.teclas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;width:100%;margin:0 auto}
+.teclas button{height:64px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-family:var(--display);font-weight:700;font-size:28px}
+.teclas button:active{background:var(--chip)}
+.teclas .hueco{visibility:hidden}
+.pcaja .err{text-align:center;min-height:20px}
+.pcaja .mas{align-self:center}
 .pie{display:flex;flex-direction:column;align-items:center;gap:2px}
-.pie .fila{justify-content:center;gap:18px}
+.pie .fila{justify-content:center;gap:4px 18px}
 .mini{font-size:13px;color:var(--muted);text-align:center}
 .mini.ok{color:var(--good)}
 .mini.mal{color:var(--bad)}
@@ -189,7 +207,7 @@ textarea{width:100%;height:150px;background:var(--surface);color:var(--ink);bord
 .err{color:var(--bad);font-size:14px}
 .acc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .acc .btn.ancho{flex:1 1 150px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px)}
+.toast{z-index:60!important;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px)}
 </style>
 
 <div class="wrap">
@@ -205,7 +223,7 @@ textarea{width:100%;height:150px;background:var(--surface);color:var(--ink);bord
   <main id="vista"></main>
   <div class="pie" id="pie" hidden>
     <div class="mini" id="s-mini" hidden></div>
-    <div class="fila"><button type="button" class="mas" id="sinc-btn">Sincronizar</button><button type="button" class="mas" id="copia-btn">Copia de seguridad</button></div>
+    <div class="fila"><button type="button" class="mas" id="sinc-btn">Sincronizar</button><button type="button" class="mas" id="pin-btn">Cambiar PIN</button><button type="button" class="mas" id="copia-btn">Copia de seguridad</button></div>
   </div>
 </div>
 
@@ -301,6 +319,51 @@ textarea{width:100%;height:150px;background:var(--surface);color:var(--ink);bord
   <img id="visor-img" alt="">
   <p id="visor-n"></p>
   <button type="button" id="visor-x">Cerrar</button>
+</div>
+<div class="puerta" id="puerta" hidden>
+  <div class="pcaja">
+    <h1>Hierro <span>para dos</span></h1>
+    <section id="p-quien" hidden>
+      <h2>¿Quién eres?</h2>
+      <div class="sub">Elige tu nombre para entrar. Este móvil abrirá siempre con tu perfil.</div>
+      <div class="pq"><button type="button" data-yo="a">Cristian</button><button type="button" data-yo="b">Paula</button></div>
+    </section>
+    <section id="p-pin" hidden>
+      <h2 id="p-pin-t"></h2>
+      <div class="sub" id="p-pin-s"></div>
+      <div class="puntos" id="p-puntos"></div>
+      <div class="err" id="p-pin-err" role="status"></div>
+      <div class="teclas" id="p-teclas"></div>
+      <button type="button" class="mas" id="p-olvido" hidden>He olvidado el PIN</button>
+      <button type="button" class="mas" id="p-cancela" hidden>Cancelar</button>
+    </section>
+    <section id="p-con" hidden>
+      <h2>Conecta con tu pareja</h2>
+      <div class="sub" id="p-con-s">Pega la dirección de vuestra base de datos o la clave que te ha enviado tu pareja para ver lo que apunta cada uno.</div>
+      <div id="p-con-no">
+        <label for="p-clave">Dirección de la base de datos o clave de tu pareja</label>
+        <input type="text" id="p-clave" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…">
+      </div>
+      <div id="p-con-si" hidden>
+        <label for="p-mia">Clave para el otro móvil</label>
+        <textarea id="p-mia" readonly spellcheck="false" style="height:90px"></textarea>
+      </div>
+      <div class="err" id="p-con-err"></div>
+      <div class="acc">
+        <button type="button" class="btn ancho" id="p-conectar">Conectar</button>
+        <button type="button" class="btn ancho" id="p-copiar" hidden>Copiar clave</button>
+        <button type="button" class="btn sec" id="p-luego">Ahora no</button>
+      </div>
+    </section>
+    <section id="p-borra" hidden>
+      <h2>Entrar sin el PIN</h2>
+      <div class="sub">Para entrar sin el PIN hay que borrar los entrenos y las fotos guardados en este móvil. Si estabais sincronizados, los recuperas al volver a conectar con la clave, que tu pareja puede copiar en su móvil desde «Sincronizar».</div>
+      <div class="acc">
+        <button type="button" class="btn sec ancho" id="p-volver">Volver</button>
+        <button type="button" class="btn borrar" id="p-borrar">Borrar y empezar de cero</button>
+      </div>
+    </section>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -964,26 +1027,121 @@ $("sinc-btn").addEventListener("click",function(){
 });
 $("s-cerrar").addEventListener("click",cierra);
 $("sinc").addEventListener("click",function(e){if(e.target===$("sinc"))cierra()});
-$("s-conectar").addEventListener("click",function(){
-  var m=RE_CLAVE.exec($("s-clave").value.trim()),err=$("s-err"),b=$("s-conectar");
-  if(!m){err.textContent="Eso no parece una dirección de base de datos ni una clave. Debe empezar por https:// y acabar en firebasedatabase.app o firebaseio.com.";err.hidden=false;return}
-  var code=m[2];
+function conectaCon(texto){
+  var m=RE_CLAVE.exec(String(texto||"").trim());
+  if(!m)return Promise.reject(new Error("Eso no parece una dirección de base de datos ni una clave. Debe empezar por https:// y acabar en firebasedatabase.app o firebaseio.com."));
+  var code=m[2],nueva=!code;
   if(!code){var a=new Uint8Array(28),abc="abcdefghijklmnopqrstuvwxyz0123456789";(window.crypto||window.msCrypto).getRandomValues(a);code="";for(var i=0;i<a.length;i++)code+=abc.charAt(a[i]%abc.length)}
   var ant=SY;SY={url:m[1].replace(/\/$/,""),code:code};
-  b.disabled=true;b.textContent="Conectando…";err.hidden=true;
-  rput("/ping",Date.now()).then(function(){
-    guardaJ("hpd-sync",SY);sinES=false;syVisto=false;syIni=true;borrSub={};conecta();pintaSinc();toast("Conectado");
+  return rput("/ping",Date.now()).then(function(){
+    guardaJ("hpd-sync",SY);sinES=false;syVisto=false;syIni=true;borrSub={};conecta();return{nueva:nueva};
   },function(e){
     SY=ant;
-    err.textContent=/http 40[13]/.test(String(e&&e.message))?"La base de datos rechaza la conexión. Revisa que las reglas estén publicadas como en las instrucciones.":"No se ha podido conectar. Revisa la dirección y la conexión a internet.";
-    err.hidden=false;
-  }).then(function(){b.disabled=false;b.textContent="Conectar"});
+    throw new Error(/http 40[13]/.test(String(e&&e.message))?"La base de datos rechaza la conexión. Revisa que las reglas estén publicadas como en las instrucciones.":"No se ha podido conectar. Revisa la dirección y la conexión a internet.");
+  });
+}
+function copia(t,msg){
+  function mano(){t.focus();t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}toast(ok?msg:"Mantén pulsado el texto y elige Copiar.")}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){toast(msg)},mano);else mano();
+}
+$("s-conectar").addEventListener("click",function(){
+  var err=$("s-err"),b=$("s-conectar");
+  b.disabled=true;b.textContent="Conectando…";err.hidden=true;
+  conectaCon($("s-clave").value).then(function(){pintaSinc();toast("Conectado")},function(e){err.textContent=e.message;err.hidden=false})
+    .then(function(){b.disabled=false;b.textContent="Conectar"});
 });
-$("s-copiar").addEventListener("click",function(){
-  var t=$("s-mia");
-  function mano(){t.focus();t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}toast(ok?"Clave copiada":"Mantén pulsado el texto y elige Copiar.")}
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){toast("Clave copiada")},mano);else mano();
+
+/* ===== Pantalla de inicio: quién eres, PIN de 4 dígitos y conexión ===== */
+var PIN=null,YO=null,pinModo="",pinBuf="",pinPrim="",pinFallos=0,pinHasta=0,cambiando=false,ocultoEn=0;
+function hpin(sal,p){var h=2166136261,t=sal+":"+p+":hierro",r,i;for(r=0;r<2000;r++){for(i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}h=(h^r)>>>0}return h.toString(16)}
+function nombreYo(){return(PERFILES.filter(function(p){return p.id===YO})[0]||{}).nombre||""}
+function paso(n){["p-quien","p-pin","p-con","p-borra"].forEach(function(id){$(id).hidden=id!==n})}
+function abrePuerta(n){
+  if(!$("hoja").hidden||!$("copia").hidden||!$("sinc").hidden||!$("visor").hidden)cierra();
+  document.querySelector(".wrap").hidden=true;$("puerta").hidden=false;paso(n);
+}
+function entra(){$("puerta").hidden=true;document.querySelector(".wrap").hidden=false;cambiando=false;pinta()}
+function pintaPin(){
+  var t={crear:cambiando?"Nuevo PIN":"Crea tu PIN",repetir:"Repite el PIN",entrar:nombreYo()?"Hola, "+nombreYo():"Hola"}[pinModo];
+  var u={crear:"Elige 4 dígitos. Te los pedirá al abrir la app.",repetir:"Escribe otra vez los mismos 4 dígitos.",entrar:"Introduce tu PIN de 4 dígitos."}[pinModo];
+  $("p-pin-t").textContent=t;$("p-pin-s").textContent=u;
+  var h="";for(var i=0;i<4;i++)h+='<i'+(i<pinBuf.length?' class="on"':'')+'></i>';
+  $("p-puntos").innerHTML=h;$("p-puntos").setAttribute("aria-label",pinBuf.length+" de 4 dígitos");
+  $("p-olvido").hidden=pinModo!=="entrar";$("p-cancela").hidden=!cambiando;
+}
+function pidePin(modo){pinModo=modo;pinBuf="";pinPrim="";$("p-pin-err").textContent="";pintaPin();abrePuerta("p-pin")}
+function tecla(d){
+  if(Date.now()<pinHasta||$("puerta").hidden||$("p-pin").hidden)return;
+  if(d==="x")pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=d;
+  if(pinBuf.length)$("p-pin-err").textContent="";
+  pintaPin();if(pinBuf.length===4)setTimeout(pinListo,130);
+}
+function pinListo(){
+  var p=pinBuf,err=$("p-pin-err");pinBuf="";
+  if(p.length!==4)return;
+  if(pinModo==="crear"){pinPrim=p;pinModo="repetir";pintaPin();return}
+  if(pinModo==="repetir"){
+    if(p!==pinPrim){pinModo="crear";pinPrim="";pintaPin();err.textContent="Los dos PIN no coinciden. Empieza otra vez.";return}
+    var sal=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+    PIN={s:sal,h:hpin(sal,p)};guardaJ("hpd-pin",PIN);
+    if(cambiando){entra();toast("PIN cambiado")}else if(SY)entra();else abreCon();
+    return;
+  }
+  if(PIN&&hpin(PIN.s,p)===PIN.h){pinFallos=0;entra();return}
+  pinFallos++;pintaPin();
+  if(pinFallos>=5){pinFallos=0;pinHasta=Date.now()+30000;err.textContent="Demasiados intentos. Espera 30 segundos."}
+  else err.textContent="PIN incorrecto.";
+}
+function abreCon(){
+  $("p-con-no").hidden=false;$("p-con-si").hidden=true;$("p-conectar").hidden=false;$("p-copiar").hidden=true;
+  $("p-luego").textContent="Ahora no";$("p-clave").value="";$("p-con-err").textContent="";
+  $("p-con-s").textContent="Pega la dirección de vuestra base de datos o la clave que te ha enviado tu pareja para ver lo que apunta cada uno.";
+  abrePuerta("p-con");
+}
+(function(){
+  var h="",ks=["1","2","3","4","5","6","7","8","9","","0","x"];
+  ks.forEach(function(k){h+=k===""?'<button type="button" class="hueco" tabindex="-1" aria-hidden="true" disabled></button>':'<button type="button" data-tecla="'+k+'"'+(k==="x"?' aria-label="Borrar"':'')+'>'+(k==="x"?"⌫":k)+'</button>'});
+  $("p-teclas").innerHTML=h;
+})();
+$("p-teclas").addEventListener("click",function(e){var b=e.target.closest("[data-tecla]");if(b)tecla(b.getAttribute("data-tecla"))});
+document.addEventListener("keydown",function(e){
+  if($("puerta").hidden||$("p-pin").hidden)return;
+  if(/^[0-9]$/.test(e.key))tecla(e.key);else if(e.key==="Backspace")tecla("x");
 });
+$("p-quien").addEventListener("click",function(e){
+  var b=e.target.closest("[data-yo]");if(!b)return;
+  YO=b.getAttribute("data-yo");S.perfil=YO;
+  try{localStorage.setItem("hpd-yo",YO);localStorage.setItem("hpd-perfil",YO)}catch(x){}
+  pidePin("crear");
+});
+$("p-cancela").addEventListener("click",entra);
+$("p-olvido").addEventListener("click",function(){var b=$("p-borrar");b.textContent="Borrar y empezar de cero";b.removeAttribute("data-seguro");abrePuerta("p-borra")});
+$("p-volver").addEventListener("click",function(){pidePin("entrar")});
+$("p-borrar").addEventListener("click",function(){
+  var b=$("p-borrar");
+  if(!b.hasAttribute("data-seguro")){b.setAttribute("data-seguro","1");b.textContent="¿Seguro? Borrar todo";return}
+  desconecta();
+  try{["hpd-docs","hpd-fotos","hpd-fotos-t","hpd-fotos-b","hpd-borr","hpd-sync","hpd-pin","hpd-yo","hpd-perfil"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+  location.reload();
+});
+$("p-conectar").addEventListener("click",function(){
+  var b=$("p-conectar"),err=$("p-con-err");
+  b.disabled=true;b.textContent="Conectando…";err.textContent="";
+  conectaCon($("p-clave").value).then(function(r){
+    if(!r.nueva){entra();toast("Conectado");return}
+    $("p-con-no").hidden=true;$("p-con-si").hidden=false;$("p-conectar").hidden=true;$("p-copiar").hidden=false;
+    $("p-mia").value=SY.url+"#"+SY.code;$("p-luego").textContent="Entrar";
+    $("p-con-s").textContent="Conectado. Copia esta clave y envíasela a tu pareja: es lo que tiene que pegar en su móvil.";
+  },function(e){err.textContent=e.message}).then(function(){b.disabled=false;b.textContent="Conectar"});
+});
+$("p-copiar").addEventListener("click",function(){copia($("p-mia"),"Clave copiada")});
+$("p-luego").addEventListener("click",entra);
+$("pin-btn").addEventListener("click",function(){cambiando=true;pidePin("crear")});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){ocultoEn=Date.now();return}
+  if(LOCAL&&PIN&&$("puerta").hidden&&ocultoEn&&Date.now()-ocultoEn>120000)pidePin("entrar");
+});
+$("s-copiar").addEventListener("click",function(){copia($("s-mia"),"Clave copiada")});
 $("s-quitar").addEventListener("click",function(){
   var b=$("s-quitar");
   if(!b.hasAttribute("data-seguro")){b.setAttribute("data-seguro","1");b.textContent="¿Seguro? Desconectar";return}
@@ -1109,7 +1267,12 @@ if(LOCAL){
   if(sy&&typeof sy.url==="string"&&typeof sy.code==="string"&&RE_CLAVE.test(sy.url+"#"+sy.code))SY={url:sy.url,code:sy.code};
 }
 pinta();
-if(LOCAL&&SY&&S.estado==="ok")conecta();
+if(LOCAL&&S.estado==="ok"){
+  var pg=leeJ("hpd-pin",null);if(pg&&typeof pg.s==="string"&&typeof pg.h==="string")PIN=pg;
+  try{var yg=localStorage.getItem("hpd-yo");if(yg==="a"||yg==="b")YO=yg}catch(e){}
+  if(SY)conecta();
+  if(PIN)pidePin("entrar");else abrePuerta("p-quien");
+}
 var uso=LOCAL?Promise.resolve(null):window.claude&&typeof window.claude.use==="function"?window.claude.use("db"):Promise.resolve(null);
 Promise.resolve(uso).catch(function(){return null}).then(function(db){
   if(LOCAL)return;
