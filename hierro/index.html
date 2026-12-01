@@ -179,7 +179,12 @@ img.ico{object-fit:cover;border-radius:8px;background:var(--chip)}
 .maq span{min-width:0}
 .maq b{display:block;font-weight:600;font-size:14px;line-height:1.2;overflow-wrap:anywhere}
 .maq small{color:var(--muted);font-size:12px}
-.pie{display:flex;justify-content:center}
+.pie{display:flex;flex-direction:column;align-items:center;gap:2px}
+.pie .fila{justify-content:center;gap:18px}
+.mini{font-size:13px;color:var(--muted);text-align:center}
+.mini.ok{color:var(--good)}
+.mini.mal{color:var(--bad)}
+.pasos{margin:0;padding-left:20px;font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
 textarea{width:100%;height:150px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .err{color:var(--bad);font-size:14px}
 .acc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -198,7 +203,10 @@ textarea{width:100%;height:150px;background:var(--surface);color:var(--ink);bord
   </div>
   <div class="aviso" id="aviso" hidden></div>
   <main id="vista"></main>
-  <div class="pie" id="pie" hidden><button type="button" class="mas" id="copia-btn">Copia de seguridad</button></div>
+  <div class="pie" id="pie" hidden>
+    <div class="mini" id="s-mini" hidden></div>
+    <div class="fila"><button type="button" class="mas" id="sinc-btn">Sincronizar</button><button type="button" class="mas" id="copia-btn">Copia de seguridad</button></div>
+  </div>
 </div>
 
 <div class="hoja" id="hoja" hidden>
@@ -258,6 +266,34 @@ textarea{width:100%;height:150px;background:var(--surface);color:var(--ink);bord
       <button type="button" class="btn ancho" id="c-copiar">Copiar</button>
       <button type="button" class="btn sec ancho" id="c-restaurar">Restaurar lo pegado</button>
       <button type="button" class="btn sec" id="c-cerrar">Cerrar</button>
+    </div>
+  </div>
+</div>
+<div class="hoja" id="sinc" hidden>
+  <div class="panel">
+    <div>
+      <h2>Sincronizar con tu pareja</h2>
+      <div class="sub" id="s-estado"></div>
+    </div>
+    <div id="s-no">
+      <label for="s-clave">Dirección de la base de datos o clave de tu pareja</label>
+      <input type="text" id="s-clave" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…">
+      <ol class="pasos" style="margin-top:10px">
+        <li>En el primer móvil, pega la dirección de la base de datos y pulsa Conectar.</li>
+        <li>La app te dará una clave. Envíasela a tu pareja.</li>
+        <li>En el otro móvil, pega esa clave aquí y pulsa Conectar.</li>
+      </ol>
+    </div>
+    <div id="s-si" hidden>
+      <label for="s-mia">Clave para el otro móvil</label>
+      <textarea id="s-mia" readonly spellcheck="false" style="height:90px"></textarea>
+    </div>
+    <div class="err" id="s-err" hidden></div>
+    <div class="acc">
+      <button type="button" class="btn ancho" id="s-conectar">Conectar</button>
+      <button type="button" class="btn ancho" id="s-copiar" hidden>Copiar clave</button>
+      <button type="button" class="btn sec" id="s-cerrar">Cerrar</button>
+      <button type="button" class="btn borrar" id="s-quitar" hidden>Desconectar</button>
     </div>
   </div>
 </div>
@@ -416,6 +452,128 @@ function clave(s){return String(s||"").trim().toLowerCase()}
 var S={perfil:"a",semana:lunes(new Date()),vista:"semana",periodo:"semana",metrica:"peso",docs:[],estado:"cargando",lectura:false,zona:0};
 try{var g=localStorage.getItem("hpd-perfil");if(g==="a"||g==="b")S.perfil=g}catch(e){}
 var col=null,edit=null,ocupado=false,pila=[],ign=0;
+/* ===== Sincronización entre móviles (solo en el APK y en la web instalada) =====
+   Cada entreno se guarda en /hierro/<clave>/e/<id> con su fecha de cambio (m); gana el cambio más reciente.
+   Los borrados dejan una marca {x:1,m}. Fotos: /fv/<id> lleva nombre y fecha, /f/<id> la imagen. */
+var SY=null,BORR={},FT={},FB={},es=[],sinES=false,syErr=0,syVisto=false,syIni=true,syT=null,syEst="off",borrSub={};
+var RE_CLAVE=/^(https:\/\/[a-z0-9.-]+\.(?:firebaseio\.com|firebasedatabase\.app)|http:\/\/localhost:\d+)\/?(?:#([A-Za-z0-9_-]{20,64}))?$/i;
+function leeJ(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v&&typeof v==="object"?v:d}catch(e){return d}}
+function guardaJ(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function base(){return SY.url+"/hierro/"+SY.code}
+function rput(path,val){return fetch(base()+path+".json",{method:"PUT",body:JSON.stringify(val)}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r})}
+function rget(path){return fetch(base()+path+".json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()})}
+function aRemoto(d){return{quien:d.quien,fecha:d.fecha,musculos:d.musculos,ejercicio:d.ejercicio,peso:d.peso,series:d.series,reps:d.reps,sets:d.sets,nota:d.nota,creado:d.creado,m:d.mod||1}}
+function docDe(id){for(var i=0;i<S.docs.length;i++)if(S.docs[i].id===id)return S.docs[i];return null}
+function idOk(id){return/^[A-Za-z0-9_-]{1,120}$/.test(id)}
+function sube(id){var d=docDe(id);if(SY&&d&&idOk(id))rput("/e/"+id,aRemoto(d)).catch(function(){})}
+function subeBorr(id){if(SY&&BORR[id]&&idOk(id))rput("/e/"+id,{x:1,m:BORR[id]}).catch(function(){})}
+function subeFoto(k){
+  if(!SY||!FOTOS[k])return;var f=fid(k),t=FT[k]||1;
+  rput("/f/"+f,FOTOS[k]).then(function(){return rput("/fv/"+f,{n:k,t:t})}).catch(function(){});
+}
+function subeFotoBorr(k){if(SY&&FB[k])rput("/fv/"+fid(k),{n:k,t:FB[k],x:1}).catch(function(){})}
+function estadoS(e){
+  syEst=e;var m=$("s-mini"),t={conectando:"Conectando con tu pareja…",ok:"Sincronizado con tu pareja",error:"Sin conexión: se sincronizará al volver",permiso:"La base de datos rechaza la conexión"}[e]||"";
+  m.hidden=!t;m.textContent=t;m.className="mini"+(e==="ok"?" ok":e==="permiso"?" mal":"");
+  if(!$("sinc").hidden)pintaSinc();
+}
+function fusiona(rem,completo){
+  var cambia=false,nuevos=[],por={};
+  S.docs.forEach(function(d){por[d.id]=d});
+  Object.keys(rem||{}).forEach(function(id){
+    var r=rem[id];if(!r||typeof r!=="object"||!idOk(id))return;
+    var rm=typeof r.m==="number"?r.m:0,loc=por[id],bt=BORR[id]||0;
+    if(r.x){
+      if(loc&&(loc.mod||0)<=rm){delete por[id];cambia=true}
+      else if(loc)sube(id);
+      if(rm>bt){BORR[id]=rm;cambia=true}
+      return;
+    }
+    if(bt>=rm){subeBorr(id);return}
+    if(bt){delete BORR[id];cambia=true}
+    if(!loc){por[id]=limpio(id,r);por[id].mod=rm||1;cambia=true;nuevos.push(por[id])}
+    else if(rm>(loc.mod||0)){por[id]=limpio(id,r);por[id].mod=rm;cambia=true}
+    else if((loc.mod||0)>rm)sube(id);
+  });
+  if(completo){
+    Object.keys(por).forEach(function(id){if(!rem||!rem[id])sube(id)});
+    Object.keys(BORR).forEach(function(id){if((!rem||!rem[id])&&!borrSub[id]){borrSub[id]=1;subeBorr(id)}});
+  }
+  if(cambia){
+    S.docs=Object.keys(por).map(function(k){return por[k]});persiste();guardaJ("hpd-borr",BORR);pinta();
+  }
+  if(nuevos.length&&!syIni){
+    var q=nuevos[0],n=(PERFILES.filter(function(p){return p.id===q.quien})[0]||{}).nombre||"Tu pareja";
+    toast(nuevos.length===1?n+" ha apuntado "+(q.ejercicio||q.musculos.join(" y ")||"un entreno"):nuevos.length+" entrenos nuevos de tu pareja");
+  }
+}
+function fusionaF(rem,completo){
+  var cambia=false,vistos={};
+  Object.keys(rem||{}).forEach(function(f){
+    var r=rem[f];if(!r||typeof r!=="object"||typeof r.n!=="string"||!/^m[0-9a-f]{2,190}$/.test(f))return;
+    var k=r.n.trim().toLowerCase(),t=typeof r.t==="number"?r.t:0,lt=FT[k]||0,lb=FB[k]||0;
+    if(!k||fid(k)!==f)return;vistos[k]=1;
+    if(r.x){
+      if(FOTOS[k]&&lt<=t){delete FOTOS[k];delete FT[k];cambia=true}
+      else if(FOTOS[k])subeFoto(k);
+      if(t>lb){FB[k]=t;cambia=true}
+      return;
+    }
+    if(lb>=t){subeFotoBorr(k);return}
+    if(!FOTOS[k]||t>lt){
+      rget("/f/"+f).then(function(img){
+        if(!fotoOk(img))return;
+        FOTOS[k]=img;FT[k]=t;delete FB[k];
+        if(guardaFotosLocal()){guardaJ("hpd-fotos-t",FT);guardaJ("hpd-fotos-b",FB)}
+        trasFoto();
+      }).catch(function(){});
+    }else if(lt>t)subeFoto(k);
+  });
+  if(completo)Object.keys(FOTOS).forEach(function(k){if(!vistos[k]){if(!FT[k])FT[k]=1;subeFoto(k)}});
+  if(cambia){guardaFotosLocal();guardaJ("hpd-fotos-t",FT);guardaJ("hpd-fotos-b",FB);trasFoto()}
+}
+function sondea(){
+  if(!SY)return;
+  Promise.all([rget("/e"),rget("/fv")]).then(function(v){
+    syVisto=true;fusiona(v[0]||{},true);fusionaF(v[1]||{},true);syIni=false;estadoS("ok");
+  }).catch(function(e){estadoS(/http 40[13]/.test(String(e&&e.message))?"permiso":"error")});
+}
+function escucha(ruta,fn){
+  var x=new EventSource(base()+ruta+".json");es.push(x);
+  function ev(completoSiRaiz){return function(m){
+    var j;try{j=JSON.parse(m.data)}catch(e){return}
+    if(!j||typeof j.path!=="string")return;
+    syVisto=true;syErr=0;
+    var partes=j.path.split("/").filter(Boolean);
+    if(!partes.length)fn(j.data||{},completoSiRaiz);
+    else if(partes.length===1){if(j.data&&typeof j.data==="object"){var o={};o[partes[0]]=j.data;fn(o,false)}}
+    else sondea();
+    if(ruta==="/e")syIni=false;
+    estadoS("ok");
+  }}
+  x.addEventListener("put",ev(true));
+  x.addEventListener("patch",ev(false));
+  x.addEventListener("cancel",function(){estadoS("permiso")});
+  x.addEventListener("auth_revoked",function(){estadoS("permiso")});
+  x.onerror=function(){
+    syErr++;if(syEst!=="permiso")estadoS("error");
+    if(!syVisto&&syErr>=2){sinES=true;conecta()}
+  };
+}
+function desconecta(){es.forEach(function(x){try{x.close()}catch(e){}});es=[];clearInterval(syT);syT=null}
+function conecta(){
+  desconecta();if(!SY||!LOCAL)return;
+  estadoS("conectando");syErr=0;
+  if(window.EventSource&&!sinES){escucha("/e",fusiona);escucha("/fv",fusionaF)}
+  else{sondea();syT=setInterval(function(){if(!document.hidden)sondea()},12000)}
+}
+function pintaSinc(){
+  var si=!!SY;
+  $("s-no").hidden=si;$("s-si").hidden=!si;$("s-conectar").hidden=si;$("s-copiar").hidden=!si;$("s-quitar").hidden=!si;
+  if(si)$("s-mia").value=SY.url+"#"+SY.code;
+  $("s-estado").textContent=!si?"Ahora los entrenos se guardan solo en este móvil. Conecta los dos móviles a la misma base de datos para ver lo que apunta cada uno.":
+    {ok:"Conectado. Lo que apuntéis en un móvil aparece en el otro en unos segundos.",conectando:"Conectando…",permiso:"La base de datos rechaza la conexión. Revisa que las reglas estén publicadas como en las instrucciones.",error:"Sin conexión ahora mismo. Lo apuntado se guarda en el móvil y se enviará al recuperar la conexión."}[syEst]||"";
+}
 function persiste(){try{localStorage.setItem("hpd-docs",JSON.stringify(S.docs))}catch(e){toast("No se ha podido guardar en el móvil.")}}
 function empuja(n){if(LOCAL){try{history.pushState({h:1},"");pila.push(n||"hoja")}catch(e){}}}
 function atras(){ign++;try{history.back()}catch(e){ign--}}
@@ -443,7 +601,8 @@ function limpio(id,d){
     reps:typeof d.reps==="number"?d.reps:null,
     sets:Array.isArray(d.sets)?d.sets.slice(0,12).map(function(x){x=x||{};return{peso:typeof x.peso==="number"?x.peso:null,reps:typeof x.reps==="number"?x.reps:null}}):[],
     nota:typeof d.nota==="string"?d.nota:"",
-    creado:typeof d.creado==="number"?d.creado:0};
+    creado:typeof d.creado==="number"?d.creado:0,
+    mod:typeof d.mod==="number"?d.mod:typeof d.m==="number"?d.m:1};
 }
 function mios(){return S.docs.filter(function(d){return d.quien===S.perfil})}
 function orden(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.creado-b.creado}
@@ -666,14 +825,18 @@ function fallo(e){
 }
 function guarda(id,data){
   if(col){var r=id?col.doc(id):col.doc();return r.set(data).then(function(){return true},function(e){fallo(e);return false})}
+  var nid=id||"l"+Date.now()+Math.random().toString(36).slice(2,6);
+  data.mod=Date.now();
   if(id)S.docs=S.docs.map(function(d){return d.id===id?limpio(id,data):d});
-  else S.docs.push(limpio("l"+Date.now()+Math.random().toString(36).slice(2,6),data));
-  if(LOCAL)persiste();
+  else S.docs.push(limpio(nid,data));
+  if(LOCAL){persiste();sube(nid)}
   pinta();return Promise.resolve(true);
 }
 function borra(id){
   if(col)return col.doc(id).delete().then(function(){return true},function(e){fallo(e);return false});
-  S.docs=S.docs.filter(function(d){return d.id!==id});if(LOCAL)persiste();pinta();return Promise.resolve(true);
+  S.docs=S.docs.filter(function(d){return d.id!==id});
+  if(LOCAL){persiste();BORR[id]=Date.now();guardaJ("hpd-borr",BORR);subeBorr(id)}
+  pinta();return Promise.resolve(true);
 }
 
 function pistaUltima(){
@@ -717,12 +880,14 @@ function trasFoto(){pinta();pintaFoto();if(!$("f-maq").hidden)pintaMaq()}
 function guardaFotosLocal(){try{localStorage.setItem("hpd-fotos",JSON.stringify(FOTOS));return true}catch(e){toast("No queda sitio para más fotos en el móvil.");return false}}
 function ponFoto(k,img){
   if(colF){colF.doc(fid(k)).set({nombre:k,img:img}).then(function(){toast("Foto guardada")},fallo);return}
-  FOTOS[k]=img;if(LOCAL&&!guardaFotosLocal())delete FOTOS[k];else toast("Foto guardada");
+  FOTOS[k]=img;if(LOCAL&&!guardaFotosLocal())delete FOTOS[k];else{toast("Foto guardada");if(LOCAL){FT[k]=Date.now();delete FB[k];guardaJ("hpd-fotos-t",FT);guardaJ("hpd-fotos-b",FB);subeFoto(k)}}
   trasFoto();
 }
 function quitaFoto(k){
   if(colF){colF.doc(fid(k)).delete().then(function(){toast("Foto quitada")},fallo);return}
-  delete FOTOS[k];if(LOCAL)guardaFotosLocal();trasFoto();toast("Foto quitada");
+  delete FOTOS[k];
+  if(LOCAL){guardaFotosLocal();delete FT[k];FB[k]=Date.now();guardaJ("hpd-fotos-t",FT);guardaJ("hpd-fotos-b",FB);subeFotoBorr(k)}
+  trasFoto();toast("Foto quitada");
 }
 function reduce(file,hecho){
   var r=new FileReader();
@@ -761,7 +926,7 @@ function abre(fecha,d){
   verMaq(false);pistaUltima();pintaYa();pintaFoto();
   $("hoja").hidden=false;empuja();
 }
-function cierra(){$("hoja").hidden=true;$("copia").hidden=true;$("visor").hidden=true;edit=null;saca()}
+function cierra(){$("hoja").hidden=true;$("copia").hidden=true;$("sinc").hidden=true;$("visor").hidden=true;edit=null;saca()}
 $("f-foto-btn").addEventListener("click",function(){$("f-foto").click()});
 $("f-foto").addEventListener("change",function(){
   var f=this.files&&this.files[0],k=clave($("f-ejercicio").value);this.value="";
@@ -773,7 +938,7 @@ window.addEventListener("popstate",function(){
   if(ign>0){ign--;return}
   var n=pila.pop();if(!n)return;
   if(n==="visor"){$("visor").hidden=true;return}
-  $("hoja").hidden=true;$("copia").hidden=true;$("visor").hidden=true;edit=null;
+  $("hoja").hidden=true;$("copia").hidden=true;$("sinc").hidden=true;$("visor").hidden=true;edit=null;
 });
 document.addEventListener("click",function(e){
   var z=e.target.closest("[data-zoom]");
@@ -793,6 +958,43 @@ $("f-maqs").addEventListener("click",function(e){
   verMaq(false);pistaUltima();pintaFoto();
   var p=$("f-p-0");if(p)p.focus();
 });
+$("sinc-btn").addEventListener("click",function(){
+  $("s-err").hidden=true;$("s-clave").value="";var q=$("s-quitar");q.textContent="Desconectar";q.removeAttribute("data-seguro");
+  pintaSinc();$("sinc").hidden=false;empuja();
+});
+$("s-cerrar").addEventListener("click",cierra);
+$("sinc").addEventListener("click",function(e){if(e.target===$("sinc"))cierra()});
+$("s-conectar").addEventListener("click",function(){
+  var m=RE_CLAVE.exec($("s-clave").value.trim()),err=$("s-err"),b=$("s-conectar");
+  if(!m){err.textContent="Eso no parece una dirección de base de datos ni una clave. Debe empezar por https:// y acabar en firebasedatabase.app o firebaseio.com.";err.hidden=false;return}
+  var code=m[2];
+  if(!code){var a=new Uint8Array(28),abc="abcdefghijklmnopqrstuvwxyz0123456789";(window.crypto||window.msCrypto).getRandomValues(a);code="";for(var i=0;i<a.length;i++)code+=abc.charAt(a[i]%abc.length)}
+  var ant=SY;SY={url:m[1].replace(/\/$/,""),code:code};
+  b.disabled=true;b.textContent="Conectando…";err.hidden=true;
+  rput("/ping",Date.now()).then(function(){
+    guardaJ("hpd-sync",SY);sinES=false;syVisto=false;syIni=true;borrSub={};conecta();pintaSinc();toast("Conectado");
+  },function(e){
+    SY=ant;
+    err.textContent=/http 40[13]/.test(String(e&&e.message))?"La base de datos rechaza la conexión. Revisa que las reglas estén publicadas como en las instrucciones.":"No se ha podido conectar. Revisa la dirección y la conexión a internet.";
+    err.hidden=false;
+  }).then(function(){b.disabled=false;b.textContent="Conectar"});
+});
+$("s-copiar").addEventListener("click",function(){
+  var t=$("s-mia");
+  function mano(){t.focus();t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}toast(ok?"Clave copiada":"Mantén pulsado el texto y elige Copiar.")}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){toast("Clave copiada")},mano);else mano();
+});
+$("s-quitar").addEventListener("click",function(){
+  var b=$("s-quitar");
+  if(!b.hasAttribute("data-seguro")){b.setAttribute("data-seguro","1");b.textContent="¿Seguro? Desconectar";return}
+  b.removeAttribute("data-seguro");b.textContent="Desconectar";
+  desconecta();SY=null;try{localStorage.removeItem("hpd-sync")}catch(e){}estadoS("off");pintaSinc();toast("Desconectado. Los entrenos siguen en este móvil.");
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden||!SY)return;
+  if(sinES)sondea();else if(!es.length||es.some(function(x){return x.readyState===2}))conecta();
+});
+window.addEventListener("online",function(){if(SY)conecta()});
 $("copia-btn").addEventListener("click",function(){
   $("c-texto").value=JSON.stringify(S.docs);$("copia").hidden=false;empuja();
 });
@@ -807,9 +1009,9 @@ $("c-restaurar").addEventListener("click",function(){
   var l;try{l=JSON.parse($("c-texto").value)}catch(e){l=null}
   if(!Array.isArray(l)){toast("El texto pegado no es una copia válida.");return}
   var por={},n=0;S.docs.forEach(function(d){por[d.id]=d});
-  l.forEach(function(x){if(x&&typeof x==="object"&&x.id&&typeof x.fecha==="string"){por[String(x.id)]=limpio(String(x.id),x);n++}});
+  l.forEach(function(x){if(x&&typeof x==="object"&&x.id&&typeof x.fecha==="string"){var r=limpio(String(x.id),x);r.mod=Date.now();delete BORR[r.id];por[r.id]=r;n++}});
   S.docs=Object.keys(por).map(function(k){return por[k]});
-  persiste();cierra();pinta();toast(n+(n===1?" entreno restaurado":" entrenos restaurados"));
+  persiste();guardaJ("hpd-borr",BORR);cierra();pinta();if(SY)conecta();toast(n+(n===1?" entreno restaurado":" entrenos restaurados"));
 });
 
 $("perfiles").addEventListener("click",function(e){
@@ -865,7 +1067,7 @@ $("f-cancelar").addEventListener("click",cierra);
 $("hoja").addEventListener("click",function(e){if(e.target===$("hoja"))cierra()});
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
-  if(!$("visor").hidden)cierraVisor();else if(!$("hoja").hidden||!$("copia").hidden)cierra();
+  if(!$("visor").hidden)cierraVisor();else if(!$("hoja").hidden||!$("copia").hidden||!$("sinc").hidden)cierra();
 });
 $("f-borrar").addEventListener("click",function(){
   var b=$("f-borrar");
@@ -902,8 +1104,12 @@ if(LOCAL){
   try{var crudo=localStorage.getItem("hpd-docs");S.docs=crudo?JSON.parse(crudo).map(function(x){return limpio(String(x.id),x)}):[];S.estado="ok"}catch(e){S.docs=[];S.estado="sin"}
   try{var cf=JSON.parse(localStorage.getItem("hpd-fotos")||"{}");Object.keys(cf).forEach(function(k){if(fotoOk(cf[k]))FOTOS[k]=cf[k]})}catch(e){}
   $("pie").hidden=S.estado!=="ok";
+  BORR=leeJ("hpd-borr",{});FT=leeJ("hpd-fotos-t",{});FB=leeJ("hpd-fotos-b",{});
+  var sy=leeJ("hpd-sync",null);
+  if(sy&&typeof sy.url==="string"&&typeof sy.code==="string"&&RE_CLAVE.test(sy.url+"#"+sy.code))SY={url:sy.url,code:sy.code};
 }
 pinta();
+if(LOCAL&&SY&&S.estado==="ok")conecta();
 var uso=LOCAL?Promise.resolve(null):window.claude&&typeof window.claude.use==="function"?window.claude.use("db"):Promise.resolve(null);
 Promise.resolve(uso).catch(function(){return null}).then(function(db){
   if(LOCAL)return;
