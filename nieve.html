@@ -269,8 +269,13 @@ function showPhoto() {
 }
 function photoMsg(t) { const m = document.getElementById("ph-msg"); m.textContent = t || ""; m.hidden = !t; }
 
-const now = new Date();
-const year = now.getMonth() < 6 ? now.getFullYear() - 1 : now.getFullYear();
+// La fecha se recalcula siempre: en el móvil la app puede quedarse abierta de un día para otro.
+let now = new Date();
+let year = now.getMonth() < 6 ? now.getFullYear() - 1 : now.getFullYear();
+function tick() {
+  now = new Date();
+  year = now.getMonth() < 6 ? now.getFullYear() - 1 : now.getFullYear();
+}
 const isOpenDate = d => now >= new Date(year, 11, d);
 const unlocked = d => isOpenDate(d);
 
@@ -290,6 +295,7 @@ function header() {
 }
 
 function render() {
+  tick();
   const g = document.getElementById("grid");
   g.innerHTML = "";
   DAYS.forEach((d, i) => {
@@ -301,7 +307,7 @@ function render() {
     if (PH[n] && unlocked(n)) { b.classList.add("has-photo"); b.style.backgroundImage = `url("${PH[n]}")`; }
     b.innerHTML = `<span class="tag">${unlocked(n) && S.opened[n] ? d.t : "Diciembre"}</span><span class="n">${n}</span>`;
     b.setAttribute("aria-label", `Día ${n}` + (st === "locked" ? ", aún cerrada" : ""));
-    b.addEventListener("click", () => { if (unlocked(n)) openDay(n); else nudge(b); });
+    b.addEventListener("click", () => { tick(); if (unlocked(n)) openDay(n); else { render(); nudge(b); } });
     g.appendChild(b);
   });
   header();
@@ -375,6 +381,10 @@ document.getElementById("scrim").addEventListener("click", e => { if (e.target.i
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("scrim").hidden) closeDay(); });
 
 render();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+window.addEventListener("pageshow", render);
+window.addEventListener("focus", render);
+setInterval(() => { const d = now.getDate(); tick(); if (now.getDate() !== d && document.getElementById("scrim").hidden) render(); }, 60000);
 photoDB.all().then(all => { Object.assign(PH, all); render(); });
 </script>
 
