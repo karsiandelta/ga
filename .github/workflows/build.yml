@@ -1,8 +1,8 @@
-name: Compilar Nieve (Adviento)
+name: Compilar Hierro para Dos
 
 on:
   push:
-    branches: [nieve-apk]
+    branches: [hierro-apk]
   workflow_dispatch:
 
 permissions:
@@ -29,15 +29,15 @@ jobs:
       - name: Reunir APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk out/Adviento-Nieve.apk
+          cp app/build/outputs/apk/release/app-release.apk out/Hierro-para-Dos.apk
           ls -la out
 
       - name: Publicar APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: nieve-v${{ github.run_number }}
-          name: Adviento Nieve (versión ${{ github.run_number }})
-          target_commitish: nieve-apk
+          tag_name: hierro-v${{ github.run_number }}
+          name: Hierro para Dos (versión ${{ github.run_number }})
+          target_commitish: hierro-apk
           body: |
             APK lista para instalar en Android. Descárgala en el móvil y ábrela.
-          files: out/Adviento-Nieve.apk
+          files: out/Hierro-para-Dos.apk

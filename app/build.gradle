@@ -5,11 +5,11 @@ plugins {
 def buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1") as int
 
 android {
-    namespace 'com.karsiandelta.adviento.nieve'
+    namespace 'com.karsiandelta.hierro.dos'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'com.karsiandelta.adviento.nieve'
+        applicationId 'com.karsiandelta.hierro.dos'
         minSdk 23
         targetSdk 36
         versionCode buildNumber
@@ -18,10 +18,10 @@ android {
     signingConfigs {
         // Clave propia solo para instalar a mano (no es para Google Play). Así las actualizaciones se instalan encima.
         sideload {
-            storeFile rootProject.file("nieve.keystore")
-            storePassword "adviento"
-            keyAlias "nieve"
-            keyPassword "adviento"
+            storeFile rootProject.file("hierro.keystore")
+            storePassword "hierrodos"
+            keyAlias "hierro"
+            keyPassword "hierrodos"
         }
     }
     buildTypes {
