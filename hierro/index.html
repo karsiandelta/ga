@@ -207,6 +207,23 @@ textarea{width:100%;height:150px;background:var(--surface);color:var(--ink);bord
 .err{color:var(--bad);font-size:14px}
 .acc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .acc .btn.ancho{flex:1 1 150px}
+.mesn{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.mesn .ds{text-align:center;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;padding-bottom:2px}
+.dc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:52px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-family:var(--display);font-weight:700;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
+.dc.hoy{border:2px solid var(--accent);color:var(--accent)}
+.dc[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.dc .pts{display:flex;gap:4px;height:7px}
+.dc .pts i{width:7px;height:7px;border-radius:50%}
+.pa{background:var(--accent-a)}.pb{background:var(--accent-b)}
+.dc[aria-pressed="true"] .pts i{background:var(--on-accent)}
+.nav .flecha:disabled{opacity:.35;cursor:default}
+.diasel{display:flex;flex-direction:column;gap:8px;padding-top:18px}
+.diasel .btn{align-self:flex-start;margin-top:4px}
+.nt{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.nt .q{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.nt .q i{width:8px;height:8px;border-radius:50%}
+.nt .x{white-space:pre-wrap;overflow-wrap:anywhere}
+#n-texto{font:16px/1.4 var(--body);height:120px}
 .toast{z-index:60!important;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:calc(100% - 32px)}
 </style>
 
@@ -216,7 +233,8 @@ textarea{width:100%;height:150px;background:var(--surface);color:var(--ink);bord
     <div class="seg" id="perfiles" role="group" aria-label="Quién entrena"></div>
   </div>
   <div class="seg vistas" role="group" aria-label="Vista">
-    <button type="button" id="v-semana" aria-pressed="true">Semana</button>
+    <button type="button" id="v-calendario" aria-pressed="true">Calendario</button>
+    <button type="button" id="v-semana" aria-pressed="false">Semana</button>
     <button type="button" id="v-progreso" aria-pressed="false">Progreso</button>
   </div>
   <div class="aviso" id="aviso" hidden></div>
@@ -273,11 +291,29 @@ textarea{width:100%;height:150px;background:var(--surface);color:var(--ink);bord
     </div>
   </form>
 </div>
+<div class="hoja" id="nota" hidden>
+  <form class="panel" id="n-form" novalidate>
+    <div>
+      <h2 id="n-titulo"></h2>
+      <div class="sub" id="n-sub"></div>
+    </div>
+    <div>
+      <label for="n-texto">Qué quieres apuntar</label>
+      <textarea id="n-texto" maxlength="500"></textarea>
+    </div>
+    <div class="err" id="n-err" role="status"></div>
+    <div class="acc">
+      <button type="submit" class="btn ancho">Guardar</button>
+      <button type="button" class="btn sec" id="n-cerrar">Cerrar</button>
+      <button type="button" class="btn borrar" id="n-borrar" hidden>Borrar</button>
+    </div>
+  </form>
+</div>
 <div class="hoja" id="copia" hidden>
   <div class="panel">
     <div>
       <h2>Copia de seguridad</h2>
-      <div class="sub">Los entrenos se guardan solo en este móvil. Copia este texto y guárdalo fuera (por ejemplo, envíatelo por WhatsApp). Para recuperarlos o pasarlos a otro móvil, pega el texto aquí y pulsa Restaurar.</div>
+      <div class="sub">Aquí van los entrenos y el calendario de este móvil. Copia este texto y guárdalo fuera (por ejemplo, envíatelo por WhatsApp). Para recuperarlos o pasarlos a otro móvil, pega el texto aquí y pulsa Restaurar.</div>
     </div>
     <textarea id="c-texto" aria-label="Texto de la copia de seguridad" spellcheck="false"></textarea>
     <div class="acc">
@@ -357,7 +393,7 @@ textarea{width:100%;height:150px;background:var(--surface);color:var(--ink);bord
     </section>
     <section id="p-borra" hidden>
       <h2>Entrar sin el PIN</h2>
-      <div class="sub">Para entrar sin el PIN hay que borrar los entrenos y las fotos guardados en este móvil. Si estabais sincronizados, los recuperas al volver a conectar con la clave, que tu pareja puede copiar en su móvil desde «Sincronizar».</div>
+      <div class="sub">Para entrar sin el PIN hay que borrar los entrenos, el calendario y las fotos guardados en este móvil. Si estabais sincronizados, los recuperas al volver a conectar con la clave, que tu pareja puede copiar en su móvil desde «Sincronizar».</div>
       <div class="acc">
         <button type="button" class="btn sec ancho" id="p-volver">Volver</button>
         <button type="button" class="btn borrar" id="p-borrar">Borrar y empezar de cero</button>
@@ -512,13 +548,13 @@ function kg(n){return Number(n).toLocaleString("es-ES",{maximumFractionDigits:2}
 function num(v){v=String(v).trim().replace(",",".");if(v==="")return null;var n=parseFloat(v);return isFinite(n)&&n>=0?n:null}
 function clave(s){return String(s||"").trim().toLowerCase()}
 
-var S={perfil:"a",semana:lunes(new Date()),vista:"semana",periodo:"semana",metrica:"peso",docs:[],estado:"cargando",lectura:false,zona:0};
+var S={perfil:"a",semana:lunes(new Date()),vista:"calendario",notas:[],mes:0,dia:"",calNo:false,periodo:"semana",metrica:"peso",docs:[],estado:"cargando",lectura:false,zona:0};
 try{var g=localStorage.getItem("hpd-perfil");if(g==="a"||g==="b")S.perfil=g}catch(e){}
 var col=null,edit=null,ocupado=false,pila=[],ign=0;
 /* ===== Sincronización entre móviles (solo en el APK y en la web instalada) =====
    Cada entreno se guarda en /hierro/<clave>/e/<id> con su fecha de cambio (m); gana el cambio más reciente.
-   Los borrados dejan una marca {x:1,m}. Fotos: /fv/<id> lleva nombre y fecha, /f/<id> la imagen. */
-var SY=null,BORR={},FT={},FB={},es=[],sinES=false,syErr=0,syVisto=false,syIni=true,syT=null,syEst="off",borrSub={};
+   Los borrados dejan una marca {x:1,m}. Calendario: /c/<id>, con las mismas reglas. Fotos: /fv/<id> lleva nombre y fecha, /f/<id> la imagen. */
+var SY=null,BORR={},FT={},FB={},es=[],sinES=false,syErr=0,syVisto=false,syIni=true,syT=null,syEst="off",borrSub={},NB={},notaEd=null;
 var RE_CLAVE=/^(https:\/\/[a-z0-9.-]+\.(?:firebaseio\.com|firebasedatabase\.app)|http:\/\/localhost:\d+)\/?(?:#([A-Za-z0-9_-]{20,64}))?$/i;
 function leeJ(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v&&typeof v==="object"?v:d}catch(e){return d}}
 function guardaJ(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -570,6 +606,91 @@ function fusiona(rem,completo){
     toast(nuevos.length===1?n+" ha apuntado "+(q.ejercicio||q.musculos.join(" y ")||"un entreno"):nuevos.length+" entrenos nuevos de tu pareja");
   }
 }
+/* ===== Calendario 2027 compartido ===== */
+var ANO=2027,MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+function limpiaN(id,d){
+  d=d||{};
+  return{id:id,quien:d.quien==="b"?"b":"a",fecha:typeof d.fecha==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.fecha)?d.fecha:"",
+    texto:typeof d.texto==="string"?d.texto.slice(0,500):"",creado:typeof d.creado==="number"?d.creado:0,
+    mod:typeof d.mod==="number"?d.mod:typeof d.m==="number"?d.m:1};
+}
+function notaDe(id){return S.notas.filter(function(n){return n.id===id})[0]||null}
+function persisteN(){try{localStorage.setItem("hpd-cal",JSON.stringify(S.notas));localStorage.setItem("hpd-cal-borr",JSON.stringify(NB));return true}catch(e){toast("No se ha podido guardar en el móvil.");return false}}
+function subeN(id){var n=notaDe(id);if(SY&&n&&idOk(id))rput("/c/"+id,{quien:n.quien,fecha:n.fecha,texto:n.texto,creado:n.creado,m:n.mod}).catch(calError)}
+function subeNB(id){if(SY&&NB[id]&&idOk(id))rput("/c/"+id,{x:1,m:NB[id]}).catch(calError)}
+function calError(e){if(/http 40[13]/.test(String(e&&e.message))&&!S.calNo){S.calNo=true;pinta()}}
+function fusionaN(rem,completo){
+  var cambia=false,nuevas=[],por={};rem=rem||{};
+  if(S.calNo){S.calNo=false;cambia=true}
+  S.notas.forEach(function(n){por[n.id]=n});
+  Object.keys(rem).forEach(function(id){
+    var r=rem[id];if(!r||typeof r!=="object"||!idOk(id))return;
+    var rm=typeof r.m==="number"?r.m:0,loc=por[id],lm=loc?loc.mod:0,bt=NB[id]||0;
+    if(r.x){
+      if(loc&&lm>rm){subeN(id);return}
+      if(loc){delete por[id];cambia=true}
+      if(rm>bt){NB[id]=rm;cambia=true}
+      return;
+    }
+    if(bt>=rm&&bt){subeNB(id);return}
+    if(lm>rm){subeN(id);return}
+    if(loc&&lm===rm)return;
+    var n=limpiaN(id,r);n.mod=rm||1;if(!n.fecha||!n.texto)return;
+    if(!loc)nuevas.push(n);
+    por[id]=n;delete NB[id];cambia=true;
+  });
+  if(completo){
+    Object.keys(por).forEach(function(id){if(!rem[id])subeN(id)});
+    Object.keys(NB).forEach(function(id){if(!rem[id])subeNB(id)});
+  }
+  if(cambia){S.notas=Object.keys(por).map(function(k){return por[k]});persisteN();pinta()}
+  if(nuevas.length&&!calIni){
+    var q=nuevas[0],nom=(PERFILES.filter(function(p){return p.id===q.quien})[0]||{}).nombre;
+    toast(nuevas.length===1?nom+" ha apuntado algo el "+corto(deYmd(q.fecha)):nuevas.length+" cosas nuevas en el calendario");
+  }
+  calIni=false;
+}
+var calIni=true;
+function sondeaN(){return rget("/c").then(function(v){fusionaN(v||{},true)}).catch(calError)}
+function enAno(f){return f.slice(0,4)===String(ANO)}
+function vaAHoy(){var h=ymd(new Date());S.dia=enAno(h)?h:ANO+"-01-01";S.mes=Number(S.dia.slice(5,7))-1}
+function largo(f){var d=deYmd(f);return DIAS_L[(d.getDay()+6)%7]+" "+d.getDate()+" de "+MESES[d.getMonth()].toLowerCase()}
+function pintaCalendario(){
+  if(!S.dia)vaAHoy();
+  var hoy=ymd(new Date()),pre=ANO+"-"+String(S.mes+1).padStart(2,"0")+"-",por={},i;
+  S.notas.forEach(function(n){(por[n.fecha]=por[n.fecha]||[]).push(n)});
+  var h='<div class="nav"><button type="button" class="flecha" data-mes="-1" aria-label="Mes anterior"'+(S.mes===0?" disabled":"")+'>‹</button>'+
+    '<div class="rango" role="status">'+MESES[S.mes]+" "+ANO+'</div>'+
+    (enAno(hoy)&&S.dia!==hoy?'<button type="button" class="hoybtn" data-mes="0">Hoy</button>':'')+
+    '<button type="button" class="flecha" data-mes="1" aria-label="Mes siguiente"'+(S.mes===11?" disabled":"")+'>›</button></div>';
+  h+='<div class="mesn">'+DIAS.map(function(d){return'<div class="ds">'+d+'</div>'}).join("");
+  var hueco=(new Date(ANO,S.mes,1).getDay()+6)%7,total=new Date(ANO,S.mes+1,0).getDate();
+  for(i=0;i<hueco;i++)h+="<div></div>";
+  for(i=1;i<=total;i++){
+    var f=pre+String(i).padStart(2,"0"),l=por[f]||[];
+    var hay=PERFILES.filter(function(p){return l.some(function(n){return n.quien===p.id})});
+    h+='<button type="button" class="dc'+(f===hoy?" hoy":"")+'" data-dia="'+f+'" aria-pressed="'+(f===S.dia)+'" aria-label="'+largo(f)+(l.length?", "+l.length+(l.length===1?" apunte":" apuntes"):"")+'">'+i+
+      '<span class="pts">'+hay.map(function(p){return'<i class="p'+p.id+'"></i>'}).join("")+'</span></button>';
+  }
+  h+='</div><section class="diasel"><h3 class="tit" style="padding-top:0">'+largo(S.dia)+'</h3>';
+  var del=(por[S.dia]||[]).sort(function(a,b){return a.creado-b.creado});
+  if(!del.length)h+='<p class="nota">Nada apuntado este día.</p>';
+  del.forEach(function(n){
+    h+='<button type="button" class="nt" data-nota="'+esc(n.id)+'"><span class="q"><i class="p'+n.quien+'"></i>'+esc(PERFILES.filter(function(p){return p.id===n.quien})[0].nombre)+'</span><span class="x">'+esc(n.texto)+'</span></button>';
+  });
+  h+='<button type="button" class="btn" data-nueva="1">+ Apuntar</button>';
+  if(S.calNo)h+='<p class="nota">La base de datos no acepta el calendario, así que lo apuntado se queda en este móvil. Hay que revisar sus reglas en Firebase.</p>';
+  else if(!SY)h+='<p class="nota">Lo apuntado se guarda solo en este móvil. Pulsa «Sincronizar» para compartirlo con tu pareja.</p>';
+  return h+'</section>';
+}
+function abreNota(n){
+  notaEd={id:n?n.id:null,fecha:n?n.fecha:S.dia,quien:n?n.quien:(YO||S.perfil),creado:n?n.creado:0};
+  $("n-titulo").textContent=largo(notaEd.fecha);
+  $("n-sub").textContent=(n?"Lo apuntó ":"Lo apunta ")+PERFILES.filter(function(p){return p.id===notaEd.quien})[0].nombre;
+  $("n-texto").value=n?n.texto:"";$("n-err").textContent="";
+  var b=$("n-borrar");b.hidden=!n;b.textContent="Borrar";b.removeAttribute("data-seguro");
+  $("nota").hidden=false;empuja();if(!n)$("n-texto").focus();
+}
 function fusionaF(rem,completo){
   var cambia=false,vistos={};
   Object.keys(rem||{}).forEach(function(f){
@@ -597,6 +718,7 @@ function fusionaF(rem,completo){
 }
 function sondea(){
   if(!SY)return;
+  sondeaN();
   Promise.all([rget("/e"),rget("/fv")]).then(function(v){
     syVisto=true;fusiona(v[0]||{},true);fusionaF(v[1]||{},true);syIni=false;estadoS("ok");
   }).catch(function(e){estadoS(/http 40[13]/.test(String(e&&e.message))?"permiso":"error")});
@@ -606,6 +728,7 @@ function escucha(ruta,fn){
   function ev(completoSiRaiz){return function(m){
     var j;try{j=JSON.parse(m.data)}catch(e){return}
     if(!j||typeof j.path!=="string")return;
+    if(ruta==="/c"&&j.path.split("/").filter(Boolean).length>1){sondeaN();return}
     syVisto=true;syErr=0;
     var partes=j.path.split("/").filter(Boolean);
     if(!partes.length)fn(j.data||{},completoSiRaiz);
@@ -616,6 +739,13 @@ function escucha(ruta,fn){
   }}
   x.addEventListener("put",ev(true));
   x.addEventListener("patch",ev(false));
+  if(ruta==="/c"){
+    /* El calendario va aparte: si falla, los entrenos siguen sincronizando. */
+    var no=function(){var i=es.indexOf(x);if(i>=0)es.splice(i,1);try{x.close()}catch(e){}calError(new Error("http 401"))};
+    x.addEventListener("cancel",no);x.addEventListener("auth_revoked",no);
+    x.onerror=function(){if(x.readyState===2)rget("/c").then(function(v){fusionaN(v||{},true)},function(e){if(/http 40[13]/.test(String(e&&e.message)))no()})};
+    return;
+  }
   x.addEventListener("cancel",function(){estadoS("permiso")});
   x.addEventListener("auth_revoked",function(){estadoS("permiso")});
   x.onerror=function(){
@@ -627,7 +757,7 @@ function desconecta(){es.forEach(function(x){try{x.close()}catch(e){}});es=[];cl
 function conecta(){
   desconecta();if(!SY||!LOCAL)return;
   estadoS("conectando");syErr=0;
-  if(window.EventSource&&!sinES){escucha("/e",fusiona);escucha("/fv",fusionaF)}
+  if(window.EventSource&&!sinES){escucha("/e",fusiona);escucha("/fv",fusionaF);escucha("/c",fusionaN)}
   else{sondea();syT=setInterval(function(){if(!document.hidden)sondea()},12000)}
 }
 function pintaSinc(){
@@ -857,16 +987,18 @@ function pintaProgreso(){
   }).join("");
 }
 function pinta(){
-  document.body.setAttribute("data-perfil",S.perfil);
+  document.body.setAttribute("data-perfil",S.vista==="calendario"&&YO?YO:S.perfil);
   $("perfiles").innerHTML=PERFILES.map(function(p){
     return'<button type="button" data-perfil="'+p.id+'" aria-pressed="'+(p.id===S.perfil)+'">'+esc(p.nombre)+'</button>'}).join("");
+  $("perfiles").hidden=S.vista==="calendario";
+  $("v-calendario").setAttribute("aria-pressed",S.vista==="calendario");
   $("v-semana").setAttribute("aria-pressed",S.vista==="semana");
   $("v-progreso").setAttribute("aria-pressed",S.vista==="progreso");
   var av=$("aviso"),t="";
   if(S.estado==="sin")t=LOCAL?"Este móvil no deja guardar datos a la app. Lo que apuntes se perderá al cerrarla.":"Ahora mismo no se puede guardar. Lo que apuntes se perderá al cerrar: abre la app con tu sesión de Claude iniciada.";
   else if(S.lectura)t="Puedes ver los entrenos, pero no apuntar. Pide acceso de edición a quien compartió la app.";
   av.hidden=!t;av.textContent=t;
-  $("vista").innerHTML=S.vista==="semana"?pintaSemana():pintaProgreso();
+  $("vista").innerHTML=S.vista==="calendario"?pintaCalendario():S.vista==="semana"?pintaSemana():pintaProgreso();
   pintaYa();
 }
 function pintaYa(){
@@ -989,7 +1121,7 @@ function abre(fecha,d){
   verMaq(false);pistaUltima();pintaYa();pintaFoto();
   $("hoja").hidden=false;empuja();
 }
-function cierra(){$("hoja").hidden=true;$("copia").hidden=true;$("sinc").hidden=true;$("visor").hidden=true;edit=null;saca()}
+function cierra(){$("hoja").hidden=true;$("nota").hidden=true;notaEd=null;$("copia").hidden=true;$("sinc").hidden=true;$("visor").hidden=true;edit=null;saca()}
 $("f-foto-btn").addEventListener("click",function(){$("f-foto").click()});
 $("f-foto").addEventListener("change",function(){
   var f=this.files&&this.files[0],k=clave($("f-ejercicio").value);this.value="";
@@ -1001,7 +1133,7 @@ window.addEventListener("popstate",function(){
   if(ign>0){ign--;return}
   var n=pila.pop();if(!n)return;
   if(n==="visor"){$("visor").hidden=true;return}
-  $("hoja").hidden=true;$("copia").hidden=true;$("sinc").hidden=true;$("visor").hidden=true;edit=null;
+  $("hoja").hidden=true;$("nota").hidden=true;notaEd=null;$("copia").hidden=true;$("sinc").hidden=true;$("visor").hidden=true;edit=null;
 });
 document.addEventListener("click",function(e){
   var z=e.target.closest("[data-zoom]");
@@ -1034,7 +1166,7 @@ function conectaCon(texto){
   if(!code){var a=new Uint8Array(28),abc="abcdefghijklmnopqrstuvwxyz0123456789";(window.crypto||window.msCrypto).getRandomValues(a);code="";for(var i=0;i<a.length;i++)code+=abc.charAt(a[i]%abc.length)}
   var ant=SY;SY={url:m[1].replace(/\/$/,""),code:code};
   return rput("/ping",Date.now()).then(function(){
-    guardaJ("hpd-sync",SY);sinES=false;syVisto=false;syIni=true;borrSub={};conecta();return{nueva:nueva};
+    guardaJ("hpd-sync",SY);sinES=false;syVisto=false;syIni=true;calIni=true;borrSub={};conecta();return{nueva:nueva};
   },function(e){
     SY=ant;
     throw new Error(/http 40[13]/.test(String(e&&e.message))?"La base de datos rechaza la conexión. Revisa que las reglas estén publicadas como en las instrucciones.":"No se ha podido conectar. Revisa la dirección y la conexión a internet.");
@@ -1057,10 +1189,10 @@ function hpin(sal,p){var h=2166136261,t=sal+":"+p+":hierro",r,i;for(r=0;r<2000;r
 function nombreYo(){return(PERFILES.filter(function(p){return p.id===YO})[0]||{}).nombre||""}
 function paso(n){["p-quien","p-pin","p-con","p-borra"].forEach(function(id){$(id).hidden=id!==n})}
 function abrePuerta(n){
-  if(!$("hoja").hidden||!$("copia").hidden||!$("sinc").hidden||!$("visor").hidden)cierra();
+  if(!$("hoja").hidden||!$("nota").hidden||!$("copia").hidden||!$("sinc").hidden||!$("visor").hidden)cierra();
   document.querySelector(".wrap").hidden=true;$("puerta").hidden=false;paso(n);
 }
-function entra(){$("puerta").hidden=true;document.querySelector(".wrap").hidden=false;cambiando=false;pinta()}
+function entra(){$("puerta").hidden=true;document.querySelector(".wrap").hidden=false;if(!cambiando){S.vista="calendario";vaAHoy()}cambiando=false;pinta()}
 function pintaPin(){
   var t={crear:cambiando?"Nuevo PIN":"Crea tu PIN",repetir:"Repite el PIN",entrar:nombreYo()?"Hola, "+nombreYo():"Hola"}[pinModo];
   var u={crear:"Elige 4 dígitos. Te los pedirá al abrir la app.",repetir:"Escribe otra vez los mismos 4 dígitos.",entrar:"Introduce tu PIN de 4 dígitos."}[pinModo];
@@ -1121,7 +1253,7 @@ $("p-borrar").addEventListener("click",function(){
   var b=$("p-borrar");
   if(!b.hasAttribute("data-seguro")){b.setAttribute("data-seguro","1");b.textContent="¿Seguro? Borrar todo";return}
   desconecta();
-  try{["hpd-docs","hpd-fotos","hpd-fotos-t","hpd-fotos-b","hpd-borr","hpd-sync","hpd-pin","hpd-yo","hpd-perfil"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
+  try{["hpd-docs","hpd-cal","hpd-cal-borr","hpd-fotos","hpd-fotos-t","hpd-fotos-b","hpd-borr","hpd-sync","hpd-pin","hpd-yo","hpd-perfil"].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
   location.reload();
 });
 $("p-conectar").addEventListener("click",function(){
@@ -1153,29 +1285,53 @@ document.addEventListener("visibilitychange",function(){
   if(sinES)sondea();else if(!es.length||es.some(function(x){return x.readyState===2}))conecta();
 });
 window.addEventListener("online",function(){if(SY)conecta()});
+function textoCopia(){return JSON.stringify({entrenos:S.docs,calendario:S.notas})}
 $("copia-btn").addEventListener("click",function(){
-  $("c-texto").value=JSON.stringify(S.docs);$("copia").hidden=false;empuja();
+  $("c-texto").value=textoCopia();$("copia").hidden=false;empuja();
 });
 $("c-cerrar").addEventListener("click",cierra);
 $("copia").addEventListener("click",function(e){if(e.target===$("copia"))cierra()});
 $("c-copiar").addEventListener("click",function(){
-  var t=$("c-texto");t.value=JSON.stringify(S.docs);
+  var t=$("c-texto");t.value=textoCopia();
   function mano(){t.focus();t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}toast(ok?"Copiado":"Mantén pulsado el texto y elige Copiar.")}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(function(){toast("Copiado")},mano);else mano();
 });
 $("c-restaurar").addEventListener("click",function(){
   var l;try{l=JSON.parse($("c-texto").value)}catch(e){l=null}
+  var lc=[];
+  if(l&&!Array.isArray(l)&&Array.isArray(l.entrenos)){lc=Array.isArray(l.calendario)?l.calendario:[];l=l.entrenos}
   if(!Array.isArray(l)){toast("El texto pegado no es una copia válida.");return}
   var por={},n=0;S.docs.forEach(function(d){por[d.id]=d});
   l.forEach(function(x){if(x&&typeof x==="object"&&x.id&&typeof x.fecha==="string"){var r=limpio(String(x.id),x);r.mod=Date.now();delete BORR[r.id];por[r.id]=r;n++}});
   S.docs=Object.keys(por).map(function(k){return por[k]});
-  persiste();guardaJ("hpd-borr",BORR);cierra();pinta();if(SY)conecta();toast(n+(n===1?" entreno restaurado":" entrenos restaurados"));
+  var pn={},nc=0;S.notas.forEach(function(x){pn[x.id]=x});
+  lc.forEach(function(x){if(!x||typeof x!=="object"||!x.id)return;var c=limpiaN(String(x.id),x);if(!c.fecha||!c.texto)return;c.mod=Date.now();delete NB[c.id];pn[c.id]=c;nc++});
+  S.notas=Object.keys(pn).map(function(k){return pn[k]});persisteN();
+  persiste();guardaJ("hpd-borr",BORR);cierra();pinta();if(SY)conecta();toast(n+(n===1?" entreno restaurado":" entrenos restaurados")+(nc?" y "+nc+" del calendario":""));
 });
 
 $("perfiles").addEventListener("click",function(e){
   var b=e.target.closest("[data-perfil]");if(!b)return;
   S.perfil=b.getAttribute("data-perfil");try{localStorage.setItem("hpd-perfil",S.perfil)}catch(x){}
   pinta();
+});
+$("v-calendario").addEventListener("click",function(){S.vista="calendario";pinta()});
+$("n-cerrar").addEventListener("click",cierra);
+$("nota").addEventListener("click",function(e){if(e.target===$("nota")&&!$("n-texto").value.trim())cierra()});
+$("n-form").addEventListener("submit",function(e){
+  e.preventDefault();if(!notaEd)return;
+  var t=$("n-texto").value.trim();
+  if(!t){$("n-err").textContent="Escribe algo para guardarlo.";return}
+  var id=notaEd.id||"c"+Date.now()+Math.random().toString(36).slice(2,6);
+  var n=limpiaN(id,{quien:notaEd.quien,fecha:notaEd.fecha,texto:t,creado:notaEd.creado||Date.now(),mod:Date.now()});
+  S.notas=S.notas.filter(function(x){return x.id!==id}).concat(n);delete NB[id];
+  var ok=persisteN();subeN(id);cierra();pinta();if(ok)toast("Apuntado");
+});
+$("n-borrar").addEventListener("click",function(){
+  var b=$("n-borrar");if(!notaEd||!notaEd.id)return;
+  if(!b.hasAttribute("data-seguro")){b.setAttribute("data-seguro","1");b.textContent="¿Seguro? Borrar";return}
+  var id=notaEd.id;S.notas=S.notas.filter(function(x){return x.id!==id});NB[id]=Date.now();
+  var ok=persisteN();subeNB(id);cierra();pinta();if(ok)toast("Borrado");
 });
 $("v-semana").addEventListener("click",function(){S.vista="semana";pinta()});
 $("v-progreso").addEventListener("click",function(){S.vista="progreso";pinta()});
@@ -1184,6 +1340,14 @@ $("vista").addEventListener("click",function(e){
   var ed=e.target.closest("[data-edit]");
   if(ed){var eid=ed.getAttribute("data-edit"),edoc=S.docs.filter(function(x){return x.id===eid})[0];if(edoc&&!S.lectura)abre(edoc.fecha,edoc);return}
   var b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-mes")){
+    var dm=Number(b.getAttribute("data-mes"));
+    if(!dm)vaAHoy();
+    else{S.mes=Math.max(0,Math.min(11,S.mes+dm));var hh=ymd(new Date()),p1=ANO+"-"+String(S.mes+1).padStart(2,"0");S.dia=hh.slice(0,7)===p1?hh:p1+"-01"}
+    pinta();return}
+  if(b.hasAttribute("data-dia")){S.dia=b.getAttribute("data-dia");pinta();return}
+  if(b.hasAttribute("data-nueva")){abreNota(null);return}
+  if(b.hasAttribute("data-nota")){var nn=notaDe(b.getAttribute("data-nota"));if(nn)abreNota(nn);return}
   if(b.hasAttribute("data-sem")){var n=Number(b.getAttribute("data-sem"));S.semana=n===0?lunes(new Date()):suma(S.semana,7*n);pinta();return}
   if(b.hasAttribute("data-per")){S.periodo=b.getAttribute("data-per");pinta();return}
   if(b.hasAttribute("data-met")){S.metrica=b.getAttribute("data-met");pinta();return}
@@ -1225,7 +1389,7 @@ $("f-cancelar").addEventListener("click",cierra);
 $("hoja").addEventListener("click",function(e){if(e.target===$("hoja"))cierra()});
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape")return;
-  if(!$("visor").hidden)cierraVisor();else if(!$("hoja").hidden||!$("copia").hidden||!$("sinc").hidden)cierra();
+  if(!$("visor").hidden)cierraVisor();else if(!$("hoja").hidden||!$("nota").hidden||!$("copia").hidden||!$("sinc").hidden)cierra();
 });
 $("f-borrar").addEventListener("click",function(){
   var b=$("f-borrar");
@@ -1262,6 +1426,8 @@ if(LOCAL){
   try{var crudo=localStorage.getItem("hpd-docs");S.docs=crudo?JSON.parse(crudo).map(function(x){return limpio(String(x.id),x)}):[];S.estado="ok"}catch(e){S.docs=[];S.estado="sin"}
   try{var cf=JSON.parse(localStorage.getItem("hpd-fotos")||"{}");Object.keys(cf).forEach(function(k){if(fotoOk(cf[k]))FOTOS[k]=cf[k]})}catch(e){}
   $("pie").hidden=S.estado!=="ok";
+  var cn=leeJ("hpd-cal",[]);NB=leeJ("hpd-cal-borr",{});
+  S.notas=Array.isArray(cn)?cn.filter(function(x){return x&&x.id}).map(function(x){return limpiaN(String(x.id),x)}).filter(function(x){return x.fecha&&x.texto}):[];
   BORR=leeJ("hpd-borr",{});FT=leeJ("hpd-fotos-t",{});FB=leeJ("hpd-fotos-b",{});
   var sy=leeJ("hpd-sync",null);
   if(sy&&typeof sy.url==="string"&&typeof sy.code==="string"&&RE_CLAVE.test(sy.url+"#"+sy.code))SY={url:sy.url,code:sy.code};
