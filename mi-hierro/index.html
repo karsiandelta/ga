@@ -679,15 +679,16 @@ function fusionaN(rem,completo){
 }
 var calIni=true;
 function sondeaN(){return rget("/c").then(function(v){fusionaN(v||{},true)}).catch(calError)}
-function enAno(f){return f.slice(0,4)===String(ANO)}
-function vaAHoy(){var h=ymd(new Date());S.dia=enAno(h)?h:ANO+"-01-01";S.mes=Number(S.dia.slice(5,7))-1}
+function enAno(f){return f>=(ANO-1)+"-12-01"&&f<=ANO+"-12-31"}
+function preMes(m){return ymd(new Date(ANO,m,1)).slice(0,7)}
+function vaAHoy(){var h=ymd(new Date());S.dia=enAno(h)?h:ANO+"-01-01";S.mes=(Number(S.dia.slice(0,4))-ANO)*12+Number(S.dia.slice(5,7))-1}
 function largo(f){var d=deYmd(f);return DIAS_L[(d.getDay()+6)%7]+" "+d.getDate()+" de "+MESES[d.getMonth()].toLowerCase()}
 function pintaCalendario(){
   if(!S.dia)vaAHoy();
-  var hoy=ymd(new Date()),pre=ANO+"-"+String(S.mes+1).padStart(2,"0")+"-",por={},i;
+  var hoy=ymd(new Date()),pre=preMes(S.mes)+"-",por={},i;
   S.notas.forEach(function(n){(por[n.fecha]=por[n.fecha]||[]).push(n)});
-  var h='<div class="nav"><button type="button" class="flecha" data-mes="-1" aria-label="Mes anterior"'+(S.mes===0?" disabled":"")+'>‹</button>'+
-    '<div class="rango" role="status">'+MESES[S.mes]+" "+ANO+'</div>'+
+  var h='<div class="nav"><button type="button" class="flecha" data-mes="-1" aria-label="Mes anterior"'+(S.mes===-1?" disabled":"")+'>‹</button>'+
+    '<div class="rango" role="status">'+MESES[(S.mes+12)%12]+" "+pre.slice(0,4)+'</div>'+
     (enAno(hoy)&&S.dia!==hoy?'<button type="button" class="hoybtn" data-mes="0">Hoy</button>':'')+
     '<button type="button" class="flecha" data-mes="1" aria-label="Mes siguiente"'+(S.mes===11?" disabled":"")+'>›</button></div>';
   h+='<div class="mesn">'+DIAS.map(function(d){return'<div class="ds">'+d+'</div>'}).join("");
@@ -1394,7 +1395,7 @@ $("vista").addEventListener("click",function(e){
   if(b.hasAttribute("data-mes")){
     var dm=Number(b.getAttribute("data-mes"));
     if(!dm)vaAHoy();
-    else{S.mes=Math.max(0,Math.min(11,S.mes+dm));var hh=ymd(new Date()),p1=ANO+"-"+String(S.mes+1).padStart(2,"0");S.dia=hh.slice(0,7)===p1?hh:p1+"-01"}
+    else{S.mes=Math.max(-1,Math.min(11,S.mes+dm));var hh=ymd(new Date()),p1=preMes(S.mes);S.dia=hh.slice(0,7)===p1?hh:p1+"-01"}
     pinta();return}
   if(b.hasAttribute("data-dia")){S.dia=b.getAttribute("data-dia");pinta();return}
   if(b.hasAttribute("data-nueva")){abreNota(null);return}
